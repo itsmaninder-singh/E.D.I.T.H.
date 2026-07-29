@@ -1,0 +1,26 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: offline-upi-postgres
+    environment:
+      POSTGRES_DB: offline_upi
+      POSTGRES_USER: upi_user
+      POSTGRES_PASSWORD: upi_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - offline_upi_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U upi_user -d offline_upi"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  offline_upi_pgdata:
+
+# Redis and Kafka services join this file in Phase 6 (Event-Driven Architecture)
+# once the Offline Payment Engine / idempotency layer actually needs them —
+# no point running containers Phase 1 code never talks to.
