@@ -1,0 +1,32 @@
+package com.upi.simple.controller;
+
+import com.upi.simple.dto.WalletResponse;
+import com.upi.simple.entity.Wallet;
+import com.upi.simple.service.WalletService;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.UUID;
+
+@RestController
+@RequestMapping("/api/wallets")
+public class WalletController {
+
+    private final WalletService walletService;
+
+    public WalletController(WalletService walletService) {
+        this.walletService = walletService;
+    }
+
+    @GetMapping("/me")
+    public ResponseEntity<WalletResponse> myWallet(Authentication authentication) {
+        UUID userId = (UUID) authentication.getPrincipal();
+        Wallet wallet = walletService.getByUserId(userId);
+        return ResponseEntity.ok(new WalletResponse(
+                wallet.getId().toString(), wallet.getBalance(), wallet.getDailyLimit(),
+                wallet.getSpentToday(), wallet.getStatus()));
+    }
+}
