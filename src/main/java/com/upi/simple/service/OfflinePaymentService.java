@@ -13,16 +13,15 @@ import com.upi.simple.repository.WalletRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
-import java.util.concurrent.ConcurrentHashMap;
 
 @Service
 public class OfflinePaymentService {
 
     private static final Logger log = LoggerFactory.getLogger(OfflinePaymentService.class);
-    private final ConcurrentHashMap<String, Boolean> claimedHashes = new ConcurrentHashMap<>();
 
     private final HybridCryptoService crypto;
     private final UpiIdRepository upiIdRepository;
@@ -51,11 +50,7 @@ public class OfflinePaymentService {
             return OfflineIngestResult.invalid("?", "malformed_ciphertext");
         }
 
-        var alreadySettled = transactionRepository.findByIdempotencyKey(packetHash);
-        if (alreadySettled.isPresent()) {
-            return OfflineIngestResult.duplicate(packetHash);
-        }
-        if (claimedHashes.putIfAbsent(packetHash, Boolean.TRUE) != null) {
+        if (transactionRepository.findByIdempotencyKey(packetHash).isPresent()) {
             return OfflineIngestResult.duplicate(packetHash);
         }
 
@@ -92,7 +87,13 @@ public class OfflinePaymentService {
         transaction.setReceiverWalletId(receiverWallet.getId());
         transaction.setAmount(payload.getAmount());
         transaction.setStatus("PENDING");
-        transactionRepository.save(transaction);
+
+        try {
+            transactionRepository.saveAndFlush(transaction);
+        } catch (DataIntegrityViolationException e) {
+            log.info("DUPLICATE packet {} — lost the race to a concurrent bridge upload", shortHash(packetHash));
+            return OfflineIngestResult.duplicate(packetHash);
+        }
 
         try {
             Transaction settled = paymentService.settle(transaction);

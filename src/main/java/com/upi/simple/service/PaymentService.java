@@ -10,19 +10,21 @@ import com.upi.simple.repository.UpiIdRepository;
 import com.upi.simple.repository.WalletRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.Optional;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 
 @Service
 public class PaymentService {
 
     private static final Logger log = LoggerFactory.getLogger(PaymentService.class);
-    private final ConcurrentHashMap<String, Boolean> idempotencyKeys = new ConcurrentHashMap<>();
+    private static final int CLAIM_WAIT_RETRIES = 20;
+    private static final long CLAIM_WAIT_MILLIS = 50;
 
     private final UpiIdRepository upiIdRepository;
     private final WalletRepository walletRepository;
@@ -39,10 +41,6 @@ public class PaymentService {
         Transaction existing = transactionRepository.findByIdempotencyKey(idempotencyKey).orElse(null);
         if (existing != null) {
             return existing;
-        }
-        if (idempotencyKeys.putIfAbsent(idempotencyKey, Boolean.TRUE) != null) {
-            return transactionRepository.findByIdempotencyKey(idempotencyKey)
-                    .orElseThrow(() -> new IllegalStateException("Idempotency key claimed but no transaction found"));
         }
 
         UpiId senderUpi = upiIdRepository.findFirstByUserIdAndActiveTrue(senderUserId)
@@ -61,9 +59,32 @@ public class PaymentService {
         transaction.setReceiverWalletId(receiverWallet.getId());
         transaction.setAmount(amount);
         transaction.setStatus("PENDING");
-        transactionRepository.save(transaction);
+
+        try {
+            transactionRepository.saveAndFlush(transaction);
+        } catch (DataIntegrityViolationException e) {
+            return waitForConcurrentWinner(idempotencyKey);
+        }
 
         return settle(transaction);
+    }
+
+    private Transaction waitForConcurrentWinner(String idempotencyKey) {
+        for (int attempt = 0; attempt < CLAIM_WAIT_RETRIES; attempt++) {
+            Optional<Transaction> found = transactionRepository.findByIdempotencyKey(idempotencyKey);
+            if (found.isPresent()) {
+                return found.get();
+            }
+            try {
+                Thread.sleep(CLAIM_WAIT_MILLIS);
+            } catch (InterruptedException ie) {
+                Thread.currentThread().interrupt();
+                break;
+            }
+        }
+        throw new IllegalStateException(
+                "Idempotency key was claimed by a concurrent request but its transaction row never appeared: "
+                        + idempotencyKey);
     }
 
     @Transactional(noRollbackFor = AppException.class)
