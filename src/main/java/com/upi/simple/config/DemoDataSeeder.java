@@ -36,13 +36,14 @@ public class DemoDataSeeder implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) {
-        seedIfMissing("alice@demo.com", "alice@demo", new BigDecimal("5000.00"));
-        seedIfMissing("bob@demo.com", "bob@demo", new BigDecimal("1000.00"));
-        seedIfMissing("carol@demo.com", "carol@demo", new BigDecimal("2500.00"));
+        seedIfMissing("alice@demo.com", "alice@demo", new BigDecimal("5000.00"), "USER");
+        seedIfMissing("bob@demo.com", "bob@demo", new BigDecimal("1000.00"), "USER");
+        seedIfMissing("carol@demo.com", "carol@demo", new BigDecimal("2500.00"), "USER");
+        seedIfMissing("admin@demo.com", "admin@demo", new BigDecimal("0.00"), "ADMIN");
     }
 
     @Transactional
-    void seedIfMissing(String email, String vpa, BigDecimal balance) {
+    void seedIfMissing(String email, String vpa, BigDecimal balance, String role) {
         if (userRepository.existsByEmail(email)) {
             return;
         }
@@ -50,6 +51,7 @@ public class DemoDataSeeder implements ApplicationRunner {
         User user = new User();
         user.setEmail(email);
         user.setPasswordHash(passwordEncoder.encode(DEMO_PASSWORD));
+        user.setRole(role);
         userRepository.save(user);
 
         Wallet wallet = new Wallet();
@@ -60,6 +62,6 @@ public class DemoDataSeeder implements ApplicationRunner {
 
         upiIdService.register(user.getId(), vpa);
 
-        log.info("Seeded demo account {} ({}) with balance {}", email, vpa, balance);
+        log.info("Seeded demo account {} ({}) role={} balance={}", email, vpa, role, balance);
     }
 }

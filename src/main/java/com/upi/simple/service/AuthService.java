@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.util.UUID;
 
 @Service
 public class AuthService {
@@ -48,8 +49,7 @@ public class AuthService {
         wallet.setDailyLimit(DEFAULT_DAILY_LIMIT);
         walletRepository.save(wallet);
 
-        String token = jwtUtil.generateAccessToken(user.getId(), user.getEmail());
-        return new AuthResponse(token, user.getId().toString());
+        return issueTokens(user);
     }
 
     public AuthResponse login(String email, String rawPassword) {
@@ -60,7 +60,18 @@ public class AuthService {
             throw new InvalidCredentialsException();
         }
 
-        String token = jwtUtil.generateAccessToken(user.getId(), user.getEmail());
-        return new AuthResponse(token, user.getId().toString());
+        return issueTokens(user);
+    }
+
+    public AuthResponse refresh(String refreshToken) {
+        UUID userId = jwtUtil.validateRefreshTokenAndExtractUserId(refreshToken);
+        User user = userRepository.findById(userId).orElseThrow(InvalidCredentialsException::new);
+        return issueTokens(user);
+    }
+
+    private AuthResponse issueTokens(User user) {
+        String accessToken = jwtUtil.generateAccessToken(user.getId(), user.getEmail(), user.getRole());
+        String refreshToken = jwtUtil.generateRefreshToken(user.getId());
+        return new AuthResponse(accessToken, refreshToken, user.getId().toString());
     }
 }

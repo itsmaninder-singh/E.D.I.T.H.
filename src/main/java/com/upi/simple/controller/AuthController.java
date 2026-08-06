@@ -2,6 +2,7 @@ package com.upi.simple.controller;
 
 import com.upi.simple.dto.AuthResponse;
 import com.upi.simple.dto.LoginRequest;
+import com.upi.simple.dto.RefreshRequest;
 import com.upi.simple.dto.RegisterRequest;
 import com.upi.simple.service.AuthService;
 import jakarta.validation.Valid;
@@ -26,5 +27,9 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest request) {
         return ResponseEntity.ok(authService.login(request.email(), request.password()));
+    }
+    @PostMapping("/refresh")
+    public ResponseEntity<AuthResponse> refresh(@Valid @RequestBody RefreshRequest request) {
+        return ResponseEntity.ok(authService.refresh(request.refreshToken()));
     }
 }

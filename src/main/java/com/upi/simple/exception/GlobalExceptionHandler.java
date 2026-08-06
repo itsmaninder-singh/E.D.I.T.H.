@@ -20,6 +20,11 @@ public class GlobalExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
+    @ExceptionHandler(com.upi.simple.security.JwtUtil.InvalidTokenException.class)
+    public ResponseEntity<Object> handleInvalidToken(com.upi.simple.security.JwtUtil.InvalidTokenException ex) {
+        return build(HttpStatus.UNAUTHORIZED, "INVALID_TOKEN", ex.getMessage());
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<Object> handleValidation(MethodArgumentNotValidException ex) {
         String details = ex.getBindingResult().getFieldErrors().stream()
@@ -51,6 +56,11 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(LimitExceededException.class)
     public ResponseEntity<Object> handleLimitExceeded(LimitExceededException ex) {
         return build(HttpStatus.UNPROCESSABLE_ENTITY, "LIMIT_EXCEEDED", ex.getMessage());
+    }
+
+    @ExceptionHandler(com.upi.simple.exception.UserNotFoundException.class)
+    public ResponseEntity<Object> handleUserNotFound(com.upi.simple.exception.UserNotFoundException ex) {
+        return build(HttpStatus.NOT_FOUND, "USER_NOT_FOUND", ex.getMessage());
     }
 
     @ExceptionHandler(WalletNotFoundException.class)

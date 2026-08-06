@@ -30,6 +30,7 @@ upi:
   jwt:
     secret: ${JWT_SECRET:dev-only-change-me-this-is-not-a-real-secret-32chars-min}
     access-ttl-seconds: 900
+    refresh-ttl-seconds: 604800
   offline:
     packet-max-age-seconds: 86400
 
