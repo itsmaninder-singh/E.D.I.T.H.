@@ -12,9 +12,11 @@ import java.util.UUID;
 public class WalletService {
 
     private final WalletRepository walletRepository;
+    private final NotificationService notificationService;
 
-    public WalletService(WalletRepository walletRepository) {
+    public WalletService(WalletRepository walletRepository, NotificationService notificationService) {
         this.walletRepository = walletRepository;
+        this.notificationService = notificationService;
     }
 
     public Wallet getByUserId(UUID userId) {
@@ -26,13 +28,17 @@ public class WalletService {
     public Wallet freeze(UUID userId) {
         Wallet wallet = getByUserId(userId);
         wallet.freeze();
-        return walletRepository.save(wallet);
+        Wallet saved = walletRepository.save(wallet);
+        notificationService.notifyWalletFrozen(saved.getId().toString(), true);
+        return saved;
     }
 
     @Transactional
     public Wallet unfreeze(UUID userId) {
         Wallet wallet = getByUserId(userId);
         wallet.unfreeze();
-        return walletRepository.save(wallet);
+        Wallet saved = walletRepository.save(wallet);
+        notificationService.notifyWalletFrozen(saved.getId().toString(), false);
+        return saved;
     }
 }

@@ -29,12 +29,14 @@ public class PaymentService {
     private final UpiIdRepository upiIdRepository;
     private final WalletRepository walletRepository;
     private final TransactionRepository transactionRepository;
+    private final NotificationService notificationService;
 
     public PaymentService(UpiIdRepository upiIdRepository, WalletRepository walletRepository,
-                          TransactionRepository transactionRepository) {
+                          TransactionRepository transactionRepository, NotificationService notificationService) {
         this.upiIdRepository = upiIdRepository;
         this.walletRepository = walletRepository;
         this.transactionRepository = transactionRepository;
+        this.notificationService = notificationService;
     }
 
     public Transaction submit(UUID senderUserId, String receiverVpa, BigDecimal amount, String idempotencyKey) {
@@ -104,6 +106,7 @@ public class PaymentService {
             transaction.setFailureReason(ex.getMessage());
             transactionRepository.save(transaction);
             log.warn("Settlement failed for txn {}: {}", transaction.getId(), ex.getMessage());
+            notificationService.notifyPaymentFailed(transaction, ex.getMessage());
             throw ex;
         }
 
@@ -115,6 +118,7 @@ public class PaymentService {
 
         log.info("SETTLED {} from wallet {} to wallet {} (txn={})",
                 transaction.getAmount(), senderWallet.getId(), receiverWallet.getId(), transaction.getId());
+        notificationService.notifyPaymentSettled(saved, senderWallet, receiverWallet);
         return saved;
     }
 }
