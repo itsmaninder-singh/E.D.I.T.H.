@@ -43,6 +43,11 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.CONFLICT, "EMAIL_ALREADY_REGISTERED", ex.getMessage());
     }
 
+    @ExceptionHandler(com.upi.simple.exception.FraudSuspectedException.class)
+    public ResponseEntity<Object> handleFraudSuspected(com.upi.simple.exception.FraudSuspectedException ex) {
+        return build(HttpStatus.FORBIDDEN, "FRAUD_SUSPECTED", ex.getMessage());
+    }
+
     @ExceptionHandler(WalletFrozenException.class)
     public ResponseEntity<Object> handleWalletFrozen(WalletFrozenException ex) {
         return build(HttpStatus.FORBIDDEN, "WALLET_FROZEN", ex.getMessage());

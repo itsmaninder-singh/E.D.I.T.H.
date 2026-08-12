@@ -4,6 +4,7 @@ import com.upi.simple.entity.Transaction;
 import com.upi.simple.entity.UpiId;
 import com.upi.simple.entity.Wallet;
 import com.upi.simple.exception.AppException;
+import com.upi.simple.exception.FraudSuspectedException;
 import com.upi.simple.exception.UpiIdNotFoundException;
 import com.upi.simple.repository.TransactionRepository;
 import com.upi.simple.repository.UpiIdRepository;
@@ -30,13 +31,16 @@ public class PaymentService {
     private final WalletRepository walletRepository;
     private final TransactionRepository transactionRepository;
     private final NotificationService notificationService;
+    private final FraudDetectionService fraudDetectionService;
 
     public PaymentService(UpiIdRepository upiIdRepository, WalletRepository walletRepository,
-                          TransactionRepository transactionRepository, NotificationService notificationService) {
+                          TransactionRepository transactionRepository, NotificationService notificationService,
+                          FraudDetectionService fraudDetectionService) {
         this.upiIdRepository = upiIdRepository;
         this.walletRepository = walletRepository;
         this.transactionRepository = transactionRepository;
         this.notificationService = notificationService;
+        this.fraudDetectionService = fraudDetectionService;
     }
 
     public Transaction submit(UUID senderUserId, String receiverVpa, BigDecimal amount, String idempotencyKey) {
@@ -97,6 +101,18 @@ public class PaymentService {
                 .orElseThrow(() -> new IllegalStateException("Sender wallet vanished mid-settlement"));
         Wallet receiverWallet = walletRepository.findById(transaction.getReceiverWalletId())
                 .orElseThrow(() -> new IllegalStateException("Receiver wallet vanished mid-settlement"));
+
+        FraudDetectionService.RiskAssessment risk = fraudDetectionService.evaluate(
+                senderWallet.getId(), transaction.getAmount(), senderWallet.getDailyLimit());
+        if (risk.blocked()) {
+            fraudDetectionService.recordAlertAndFreeze(senderWallet.getId(), risk);
+            FraudSuspectedException ex = new FraudSuspectedException(String.join(",", risk.triggeredRules()));
+            transaction.setStatus("FAILED");
+            transaction.setFailureReason(ex.getMessage());
+            transactionRepository.save(transaction);
+            notificationService.notifyPaymentFailed(transaction, ex.getMessage());
+            throw ex;
+        }
 
         try {
             senderWallet.debit(transaction.getAmount());
