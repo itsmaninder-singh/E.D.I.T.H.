@@ -32,15 +32,17 @@ public class PaymentService {
     private final TransactionRepository transactionRepository;
     private final NotificationService notificationService;
     private final FraudDetectionService fraudDetectionService;
+    private final AuditService auditService;
 
     public PaymentService(UpiIdRepository upiIdRepository, WalletRepository walletRepository,
                           TransactionRepository transactionRepository, NotificationService notificationService,
-                          FraudDetectionService fraudDetectionService) {
+                          FraudDetectionService fraudDetectionService, AuditService auditService) {
         this.upiIdRepository = upiIdRepository;
         this.walletRepository = walletRepository;
         this.transactionRepository = transactionRepository;
         this.notificationService = notificationService;
         this.fraudDetectionService = fraudDetectionService;
+        this.auditService = auditService;
     }
 
     public Transaction submit(UUID senderUserId, String receiverVpa, BigDecimal amount, String idempotencyKey) {
@@ -135,6 +137,38 @@ public class PaymentService {
         log.info("SETTLED {} from wallet {} to wallet {} (txn={})",
                 transaction.getAmount(), senderWallet.getId(), receiverWallet.getId(), transaction.getId());
         notificationService.notifyPaymentSettled(saved, senderWallet, receiverWallet);
+        auditService.record(senderWallet.getUserId(), "PAYMENT_SETTLED", "TRANSACTION", saved.getId().toString(),
+                "amount=" + saved.getAmount());
+        return saved;
+    }
+
+    @Transactional
+    public Transaction reverse(UUID transactionId, UUID adminActorId) {
+        Transaction transaction = transactionRepository.findById(transactionId)
+                .orElseThrow(() -> new com.upi.simple.exception.TransactionNotFoundException(transactionId.toString()));
+
+        if (!"COMPLETED".equals(transaction.getStatus())) {
+            throw new com.upi.simple.exception.InvalidTransactionStateException(
+                    transactionId.toString(), transaction.getStatus(), "be reversed");
+        }
+
+        Wallet senderWallet = walletRepository.findById(transaction.getSenderWalletId())
+                .orElseThrow(() -> new IllegalStateException("Sender wallet vanished mid-reversal"));
+        Wallet receiverWallet = walletRepository.findById(transaction.getReceiverWalletId())
+                .orElseThrow(() -> new IllegalStateException("Receiver wallet vanished mid-reversal"));
+
+        receiverWallet.debit(transaction.getAmount());
+        senderWallet.credit(transaction.getAmount());
+        walletRepository.save(receiverWallet);
+        walletRepository.save(senderWallet);
+
+        transaction.setStatus("REVERSED");
+        Transaction saved = transactionRepository.save(transaction);
+
+        log.info("REVERSED txn {} — {} moved back from wallet {} to wallet {}",
+                transactionId, transaction.getAmount(), receiverWallet.getId(), senderWallet.getId());
+        auditService.record(adminActorId, "ADMIN_REVERSE_TRANSACTION", "TRANSACTION", transactionId.toString(),
+                "amount=" + transaction.getAmount());
         return saved;
     }
 }

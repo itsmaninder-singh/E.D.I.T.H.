@@ -3,6 +3,7 @@ package com.upi.simple.service;
 import com.upi.simple.dto.AuthResponse;
 import com.upi.simple.entity.User;
 import com.upi.simple.entity.Wallet;
+import com.upi.simple.exception.AccountBlacklistedException;
 import com.upi.simple.exception.DuplicateEmailException;
 import com.upi.simple.exception.InvalidCredentialsException;
 import com.upi.simple.repository.UserRepository;
@@ -24,13 +25,15 @@ public class AuthService {
     private final WalletRepository walletRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtUtil jwtUtil;
+    private final AuditService auditService;
 
     public AuthService(UserRepository userRepository, WalletRepository walletRepository,
-                       PasswordEncoder passwordEncoder, JwtUtil jwtUtil) {
+                       PasswordEncoder passwordEncoder, JwtUtil jwtUtil, AuditService auditService) {
         this.userRepository = userRepository;
         this.walletRepository = walletRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtUtil = jwtUtil;
+        this.auditService = auditService;
     }
 
     @Transactional
@@ -49,6 +52,7 @@ public class AuthService {
         wallet.setDailyLimit(DEFAULT_DAILY_LIMIT);
         walletRepository.save(wallet);
 
+        auditService.record(user.getId(), "REGISTER", "USER", user.getId().toString(), null);
         return issueTokens(user);
     }
 
@@ -56,10 +60,15 @@ public class AuthService {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(InvalidCredentialsException::new);
 
+        if ("BLACKLISTED".equals(user.getStatus())) {
+            throw new AccountBlacklistedException();
+        }
+
         if (!passwordEncoder.matches(rawPassword, user.getPasswordHash())) {
             throw new InvalidCredentialsException();
         }
 
+        auditService.record(user.getId(), "LOGIN", "USER", user.getId().toString(), null);
         return issueTokens(user);
     }
 

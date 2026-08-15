@@ -32,13 +32,16 @@ public class FraudDetectionService {
     private final WalletRepository walletRepository;
     private final FraudAlertRepository fraudAlertRepository;
     private final NotificationService notificationService;
+    private final AuditService auditService;
 
     public FraudDetectionService(TransactionRepository transactionRepository, WalletRepository walletRepository,
-                                 FraudAlertRepository fraudAlertRepository, NotificationService notificationService) {
+                                 FraudAlertRepository fraudAlertRepository, NotificationService notificationService,
+                                 AuditService auditService) {
         this.transactionRepository = transactionRepository;
         this.walletRepository = walletRepository;
         this.fraudAlertRepository = fraudAlertRepository;
         this.notificationService = notificationService;
+        this.auditService = auditService;
     }
 
     public record RiskAssessment(int score, List<String> triggeredRules, boolean blocked) {}
@@ -82,5 +85,7 @@ public class FraudDetectionService {
         log.warn("Wallet {} auto-frozen due to fraud risk score {} (rules: {})",
                 walletId, risk.score(), risk.triggeredRules());
         notificationService.notifyWalletFrozen(walletId.toString(), true);
+        auditService.record(null, "FRAUD_AUTO_FREEZE", "WALLET", walletId.toString(),
+                "score=" + risk.score() + " rules=" + String.join(",", risk.triggeredRules()));
     }
 }

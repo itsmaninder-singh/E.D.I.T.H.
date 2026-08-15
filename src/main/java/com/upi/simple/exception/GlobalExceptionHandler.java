@@ -83,6 +83,16 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.CONFLICT, "VPA_ALREADY_REGISTERED", ex.getMessage());
     }
 
+    @ExceptionHandler(com.upi.simple.exception.AccountBlacklistedException.class)
+    public ResponseEntity<Object> handleBlacklisted(com.upi.simple.exception.AccountBlacklistedException ex) {
+        return build(HttpStatus.FORBIDDEN, "ACCOUNT_BLACKLISTED", ex.getMessage());
+    }
+
+    @ExceptionHandler(com.upi.simple.exception.InvalidTransactionStateException.class)
+    public ResponseEntity<Object> handleInvalidTransactionState(com.upi.simple.exception.InvalidTransactionStateException ex) {
+        return build(HttpStatus.CONFLICT, "INVALID_TRANSACTION_STATE", ex.getMessage());
+    }
+
     @ExceptionHandler(TransactionNotFoundException.class)
     public ResponseEntity<Object> handleTransactionNotFound(TransactionNotFoundException ex) {
         return build(HttpStatus.NOT_FOUND, "TRANSACTION_NOT_FOUND", ex.getMessage());
