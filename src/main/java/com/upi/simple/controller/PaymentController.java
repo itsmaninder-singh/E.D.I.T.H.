@@ -8,7 +8,10 @@ import com.upi.simple.exception.TransactionNotFoundException;
 import com.upi.simple.repository.TransactionRepository;
 import com.upi.simple.repository.WalletRepository;
 import com.upi.simple.service.PaymentService;
+import com.upi.simple.service.TransactionExportService;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
@@ -23,12 +26,14 @@ public class PaymentController {
     private final PaymentService paymentService;
     private final TransactionRepository transactionRepository;
     private final WalletRepository walletRepository;
+    private final TransactionExportService transactionExportService;
 
     public PaymentController(PaymentService paymentService, TransactionRepository transactionRepository,
-                             WalletRepository walletRepository) {
+                             WalletRepository walletRepository, TransactionExportService transactionExportService) {
         this.paymentService = paymentService;
         this.transactionRepository = transactionRepository;
         this.walletRepository = walletRepository;
+        this.transactionExportService = transactionExportService;
     }
 
     @PostMapping
@@ -55,6 +60,16 @@ public class PaymentController {
         }
 
         return ResponseEntity.ok(toResponse(transaction));
+    }
+
+    @GetMapping("/export")
+    public ResponseEntity<String> exportCsv(Authentication authentication) {
+        UUID userId = (UUID) authentication.getPrincipal();
+        String csv = transactionExportService.exportCsv(userId);
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"transactions.csv\"")
+                .contentType(MediaType.parseMediaType("text/csv"))
+                .body(csv);
     }
 
     private TransactionResponse toResponse(Transaction t) {
