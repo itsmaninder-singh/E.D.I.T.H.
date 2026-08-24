@@ -93,6 +93,16 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.CONFLICT, "INVALID_TRANSACTION_STATE", ex.getMessage());
     }
 
+    @ExceptionHandler(com.upi.simple.exception.DuplicateFavoriteContactException.class)
+    public ResponseEntity<Object> handleDuplicateFavorite(com.upi.simple.exception.DuplicateFavoriteContactException ex) {
+        return build(HttpStatus.CONFLICT, "DUPLICATE_FAVORITE_CONTACT", ex.getMessage());
+    }
+
+    @ExceptionHandler(com.upi.simple.exception.FavoriteContactNotFoundException.class)
+    public ResponseEntity<Object> handleFavoriteNotFound(com.upi.simple.exception.FavoriteContactNotFoundException ex) {
+        return build(HttpStatus.NOT_FOUND, "FAVORITE_CONTACT_NOT_FOUND", ex.getMessage());
+    }
+
     @ExceptionHandler(TransactionNotFoundException.class)
     public ResponseEntity<Object> handleTransactionNotFound(TransactionNotFoundException ex) {
         return build(HttpStatus.NOT_FOUND, "TRANSACTION_NOT_FOUND", ex.getMessage());

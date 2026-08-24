@@ -5,6 +5,9 @@ spring:
   application:
     name: offline-upi-simple
 
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+
   datasource:
     url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:offline_upi_simple}
     username: ${DB_USER:upi_user}
@@ -33,6 +36,8 @@ upi:
     refresh-ttl-seconds: 604800
   offline:
     packet-max-age-seconds: 86400
+  reconciliation:
+    cron: ${RECONCILIATION_CRON:0 0 2 * * *}
 
 management:
   endpoints:
