@@ -56,6 +56,14 @@ public class OfflineController {
                 "ttl", packet.getTtl(), "injectedAt", startDevice));
     }
 
+    @PostMapping("/demo/build-packet")
+    public ResponseEntity<OfflinePacketRequest> buildPacket(@Valid @RequestBody CreateOfflinePacketRequest request) {
+        MeshPacket packet = demoService.createPacket(request.senderVpa(), request.receiverVpa(),
+                request.amount(), request.ttl() == null ? 5 : request.ttl());
+        return ResponseEntity.ok(new OfflinePacketRequest(
+                packet.getPacketId(), packet.getTtl(), packet.getCreatedAt(), packet.getCiphertext()));
+    }
+
     @GetMapping("/demo/mesh/state")
     public Map<String, Object> meshState() {
         List<Map<String, Object>> deviceData = new ArrayList<>();
