@@ -5,6 +5,7 @@ import com.upi.simple.entity.Wallet;
 import com.upi.simple.repository.UserRepository;
 import com.upi.simple.repository.WalletRepository;
 import com.upi.simple.service.UpiIdService;
+import com.upi.simple.service.UserKeyPairService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.ApplicationArguments;
@@ -25,13 +26,16 @@ public class DemoDataSeeder implements ApplicationRunner {
     private final WalletRepository walletRepository;
     private final UpiIdService upiIdService;
     private final PasswordEncoder passwordEncoder;
+    private final UserKeyPairService userKeyPairService;
 
     public DemoDataSeeder(UserRepository userRepository, WalletRepository walletRepository,
-                          UpiIdService upiIdService, PasswordEncoder passwordEncoder) {
+                          UpiIdService upiIdService, PasswordEncoder passwordEncoder,
+                          UserKeyPairService userKeyPairService) {
         this.userRepository = userRepository;
         this.walletRepository = walletRepository;
         this.upiIdService = upiIdService;
         this.passwordEncoder = passwordEncoder;
+        this.userKeyPairService = userKeyPairService;
     }
 
     @Override
@@ -44,24 +48,29 @@ public class DemoDataSeeder implements ApplicationRunner {
 
     @Transactional
     void seedIfMissing(String email, String vpa, BigDecimal balance, String role) {
-        if (userRepository.existsByEmail(email)) {
-            return;
+        User user = userRepository.findByEmail(email).orElse(null);
+
+        if (user == null) {
+            user = new User();
+            user.setEmail(email);
+            user.setPasswordHash(passwordEncoder.encode(DEMO_PASSWORD));
+            user.setRole(role);
+            userRepository.save(user);
+
+            Wallet wallet = new Wallet();
+            wallet.setUserId(user.getId());
+            wallet.setDailyLimit(new BigDecimal("2000.00"));
+            wallet.setBalance(balance);
+            wallet.setOpeningBalance(balance);
+            walletRepository.save(wallet);
+
+            upiIdService.register(user.getId(), vpa);
+            log.info("Seeded demo account {} ({}) role={} balance={}", email, vpa, role, balance);
         }
 
-        User user = new User();
-        user.setEmail(email);
-        user.setPasswordHash(passwordEncoder.encode(DEMO_PASSWORD));
-        user.setRole(role);
-        userRepository.save(user);
-
-        Wallet wallet = new Wallet();
-        wallet.setUserId(user.getId());
-        wallet.setDailyLimit(new BigDecimal("2000.00"));
-        wallet.setBalance(balance);
-        walletRepository.save(wallet);
-
-        upiIdService.register(user.getId(), vpa);
-
-        log.info("Seeded demo account {} ({}) role={} balance={}", email, vpa, role, balance);
+        boolean rotated = userKeyPairService.ensureDeviceKeyAvailable(user.getId()) != null;
+        if (rotated) {
+            log.info("Signing key (re)established for {} — DeviceKeyStore is in-memory and is wiped on every restart", email);
+        }
     }
 }

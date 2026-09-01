@@ -74,7 +74,7 @@ public class PaymentController {
 
     private TransactionResponse toResponse(Transaction t) {
         return new TransactionResponse(
-                t.getId().toString(), t.getStatus(), t.getAmount(), t.getFailureReason(),
+                t.getId().toString(), t.getStatus().name(), t.getAmount(), t.getFailureReason(),
                 t.getCreatedAt(), t.getSettledAt());
     }
 }

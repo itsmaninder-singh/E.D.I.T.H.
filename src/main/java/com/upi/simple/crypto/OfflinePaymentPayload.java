@@ -9,15 +9,18 @@ public class OfflinePaymentPayload {
     private BigDecimal amount;
     private String nonce;
     private Long signedAt;
+    private String signature;
 
     public OfflinePaymentPayload() {}
 
-    public OfflinePaymentPayload(String senderVpa, String receiverVpa, BigDecimal amount, String nonce, Long signedAt) {
+    public OfflinePaymentPayload(String senderVpa, String receiverVpa, BigDecimal amount,
+                                 String nonce, Long signedAt, String signature) {
         this.senderVpa = senderVpa;
         this.receiverVpa = receiverVpa;
         this.amount = amount;
         this.nonce = nonce;
         this.signedAt = signedAt;
+        this.signature = signature;
     }
 
     public String getSenderVpa() { return senderVpa; }
@@ -30,4 +33,6 @@ public class OfflinePaymentPayload {
     public void setNonce(String nonce) { this.nonce = nonce; }
     public Long getSignedAt() { return signedAt; }
     public void setSignedAt(Long signedAt) { this.signedAt = signedAt; }
+    public String getSignature() { return signature; }
+    public void setSignature(String signature) { this.signature = signature; }
 }
