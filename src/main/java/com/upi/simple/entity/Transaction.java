@@ -1,5 +1,6 @@
 package com.upi.simple.entity;
 
+import com.upi.simple.state.TransactionState;
 import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -25,8 +26,9 @@ public class Transaction {
     @Column(nullable = false, precision = 19, scale = 2)
     private BigDecimal amount;
 
-    @Column(nullable = false)
-    private String status;
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 32)
+    private TransactionState status;
 
     @Column(name = "failure_reason")
     private String failureReason;
@@ -36,6 +38,9 @@ public class Transaction {
 
     @Column(name = "settled_at")
     private Instant settledAt;
+
+    @Version
+    private Long version;
 
     public UUID getId() { return id; }
     public void setId(UUID id) { this.id = id; }
@@ -47,11 +52,12 @@ public class Transaction {
     public void setReceiverWalletId(UUID receiverWalletId) { this.receiverWalletId = receiverWalletId; }
     public BigDecimal getAmount() { return amount; }
     public void setAmount(BigDecimal amount) { this.amount = amount; }
-    public String getStatus() { return status; }
-    public void setStatus(String status) { this.status = status; }
+    public TransactionState getStatus() { return status; }
+    public void setStatus(TransactionState status) { this.status = status; }
     public String getFailureReason() { return failureReason; }
     public void setFailureReason(String failureReason) { this.failureReason = failureReason; }
     public Instant getCreatedAt() { return createdAt; }
     public Instant getSettledAt() { return settledAt; }
     public void setSettledAt(Instant settledAt) { this.settledAt = settledAt; }
+    public Long getVersion() { return version; }
 }

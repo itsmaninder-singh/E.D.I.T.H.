@@ -48,6 +48,11 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.FORBIDDEN, "FRAUD_SUSPECTED", ex.getMessage());
     }
 
+    @ExceptionHandler(com.upi.simple.exception.SelfPaymentException.class)
+    public ResponseEntity<Object> handleSelfPayment(com.upi.simple.exception.SelfPaymentException ex) {
+        return build(HttpStatus.BAD_REQUEST, "SELF_PAYMENT_NOT_ALLOWED", ex.getMessage());
+    }
+
     @ExceptionHandler(WalletFrozenException.class)
     public ResponseEntity<Object> handleWalletFrozen(WalletFrozenException ex) {
         return build(HttpStatus.FORBIDDEN, "WALLET_FROZEN", ex.getMessage());
@@ -91,6 +96,26 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(com.upi.simple.exception.InvalidTransactionStateException.class)
     public ResponseEntity<Object> handleInvalidTransactionState(com.upi.simple.exception.InvalidTransactionStateException ex) {
         return build(HttpStatus.CONFLICT, "INVALID_TRANSACTION_STATE", ex.getMessage());
+    }
+
+    @ExceptionHandler(com.upi.simple.exception.IllegalStateTransitionException.class)
+    public ResponseEntity<Object> handleIllegalStateTransition(com.upi.simple.exception.IllegalStateTransitionException ex) {
+        return build(HttpStatus.CONFLICT, "ILLEGAL_STATE_TRANSITION", ex.getMessage());
+    }
+
+    @ExceptionHandler(com.upi.simple.exception.InvalidStatusFilterException.class)
+    public ResponseEntity<Object> handleInvalidStatusFilter(com.upi.simple.exception.InvalidStatusFilterException ex) {
+        return build(HttpStatus.BAD_REQUEST, "INVALID_STATUS_FILTER", ex.getMessage());
+    }
+
+    @ExceptionHandler(com.upi.simple.exception.NoSigningKeyException.class)
+    public ResponseEntity<Object> handleNoSigningKey(com.upi.simple.exception.NoSigningKeyException ex) {
+        return build(HttpStatus.BAD_REQUEST, "NO_SIGNING_KEY", ex.getMessage());
+    }
+
+    @ExceptionHandler(com.upi.simple.exception.SignatureVerificationException.class)
+    public ResponseEntity<Object> handleSignatureVerification(com.upi.simple.exception.SignatureVerificationException ex) {
+        return build(HttpStatus.FORBIDDEN, "SIGNATURE_VERIFICATION_FAILED", ex.getMessage());
     }
 
     @ExceptionHandler(com.upi.simple.exception.DuplicateFavoriteContactException.class)
