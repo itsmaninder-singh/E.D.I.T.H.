@@ -1,4 +1,6 @@
-# Offline UPI — Backend
+# E.D.I.T.H. — Emergency/encrypted Decentralized Intelligent Transaction Hub
+#Offline upi-backend
+
 
 A Spring Boot backend for a UPI-style payment system that keeps working even when the sender or
 receiver has no internet connection. Payments are signed and hybrid-encrypted on the sender's side,
