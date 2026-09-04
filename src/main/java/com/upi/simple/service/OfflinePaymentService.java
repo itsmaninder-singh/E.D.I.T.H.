@@ -1,21 +1,28 @@
 package com.upi.simple.service;
 
+import com.upi.simple.crypto.EcKeyGenerator;
 import com.upi.simple.crypto.HybridCryptoService;
 import com.upi.simple.crypto.OfflinePaymentPayload;
+import com.upi.simple.crypto.SignatureService;
 import com.upi.simple.entity.Transaction;
 import com.upi.simple.entity.UpiId;
+import com.upi.simple.entity.UserSigningKey;
 import com.upi.simple.entity.Wallet;
 import com.upi.simple.exception.AppException;
 import com.upi.simple.mesh.MeshPacket;
 import com.upi.simple.repository.TransactionRepository;
 import com.upi.simple.repository.UpiIdRepository;
+import com.upi.simple.repository.UserSigningKeyRepository;
 import com.upi.simple.repository.WalletRepository;
+import com.upi.simple.state.TransactionState;
+import com.upi.simple.state.TransactionStateMachine;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
+import java.security.PublicKey;
 import java.time.Instant;
 
 @Service
@@ -27,19 +34,24 @@ public class OfflinePaymentService {
     private final UpiIdRepository upiIdRepository;
     private final WalletRepository walletRepository;
     private final TransactionRepository transactionRepository;
+    private final UserSigningKeyRepository userSigningKeyRepository;
     private final PaymentService paymentService;
+    private final TransactionStateMachine stateMachine;
 
     @Value("${upi.offline.packet-max-age-seconds:86400}")
     private long maxAgeSeconds;
 
     public OfflinePaymentService(HybridCryptoService crypto, UpiIdRepository upiIdRepository,
                                  WalletRepository walletRepository, TransactionRepository transactionRepository,
-                                 PaymentService paymentService) {
+                                 UserSigningKeyRepository userSigningKeyRepository, PaymentService paymentService,
+                                 TransactionStateMachine stateMachine) {
         this.crypto = crypto;
         this.upiIdRepository = upiIdRepository;
         this.walletRepository = walletRepository;
         this.transactionRepository = transactionRepository;
+        this.userSigningKeyRepository = userSigningKeyRepository;
         this.paymentService = paymentService;
+        this.stateMachine = stateMachine;
     }
 
     public OfflineIngestResult ingest(MeshPacket packet) {
@@ -75,10 +87,33 @@ public class OfflinePaymentService {
         if (senderUpi == null || receiverUpi == null) {
             return OfflineIngestResult.invalid(packetHash, "unknown_vpa");
         }
+
+        UserSigningKey signingKey = userSigningKeyRepository.findByUserId(senderUpi.getUserId()).orElse(null);
+        if (signingKey == null) {
+            return OfflineIngestResult.invalid(packetHash, "no_signing_key");
+        }
+        if (payload.getSignature() == null) {
+            return OfflineIngestResult.invalid(packetHash, "missing_signature");
+        }
+
+        PublicKey senderPublicKey = EcKeyGenerator.decodePublicKey(signingKey.getPublicKey());
+        String canonical = SignatureService.canonicalPayload(
+                payload.getSenderVpa(), payload.getReceiverVpa(),
+                payload.getAmount().toPlainString(), payload.getNonce(), payload.getSignedAt());
+        boolean signatureValid = SignatureService.verify(canonical, payload.getSignature(), senderPublicKey);
+        if (!signatureValid) {
+            log.warn("Signature verification FAILED for packet {} claiming to be from {}",
+                    shortHash(packetHash), payload.getSenderVpa());
+            return OfflineIngestResult.invalid(packetHash, "signature_invalid");
+        }
+
         Wallet senderWallet = walletRepository.findByUserId(senderUpi.getUserId()).orElse(null);
         Wallet receiverWallet = walletRepository.findByUserId(receiverUpi.getUserId()).orElse(null);
         if (senderWallet == null || receiverWallet == null) {
             return OfflineIngestResult.invalid(packetHash, "wallet_not_found");
+        }
+        if (senderWallet.getId().equals(receiverWallet.getId())) {
+            return OfflineIngestResult.invalid(packetHash, "self_payment");
         }
 
         Transaction transaction = new Transaction();
@@ -86,7 +121,13 @@ public class OfflinePaymentService {
         transaction.setSenderWalletId(senderWallet.getId());
         transaction.setReceiverWalletId(receiverWallet.getId());
         transaction.setAmount(payload.getAmount());
-        transaction.setStatus("PENDING");
+        transaction.setStatus(TransactionState.CREATED);
+
+        stateMachine.transition(transaction, TransactionState.SIGNED);
+        stateMachine.transition(transaction, TransactionState.ENCRYPTED);
+        stateMachine.transition(transaction, TransactionState.RELAYED);
+        stateMachine.transition(transaction, TransactionState.RECEIVED);
+        stateMachine.transition(transaction, TransactionState.VERIFIED);
 
         try {
             transactionRepository.saveAndFlush(transaction);

@@ -5,10 +5,14 @@ import com.upi.simple.entity.UpiId;
 import com.upi.simple.entity.Wallet;
 import com.upi.simple.exception.AppException;
 import com.upi.simple.exception.FraudSuspectedException;
+import com.upi.simple.exception.SelfPaymentException;
+import com.upi.simple.exception.TransactionNotFoundException;
 import com.upi.simple.exception.UpiIdNotFoundException;
 import com.upi.simple.repository.TransactionRepository;
 import com.upi.simple.repository.UpiIdRepository;
 import com.upi.simple.repository.WalletRepository;
+import com.upi.simple.state.TransactionState;
+import com.upi.simple.state.TransactionStateMachine;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -33,18 +37,22 @@ public class PaymentService {
     private final NotificationService notificationService;
     private final FraudDetectionService fraudDetectionService;
     private final AuditService auditService;
+    private final TransactionStateMachine stateMachine;
 
     public PaymentService(UpiIdRepository upiIdRepository, WalletRepository walletRepository,
                           TransactionRepository transactionRepository, NotificationService notificationService,
-                          FraudDetectionService fraudDetectionService, AuditService auditService) {
+                          FraudDetectionService fraudDetectionService, AuditService auditService,
+                          TransactionStateMachine stateMachine) {
         this.upiIdRepository = upiIdRepository;
         this.walletRepository = walletRepository;
         this.transactionRepository = transactionRepository;
         this.notificationService = notificationService;
         this.fraudDetectionService = fraudDetectionService;
         this.auditService = auditService;
+        this.stateMachine = stateMachine;
     }
 
+  
     public Transaction submit(UUID senderUserId, String receiverVpa, BigDecimal amount, String idempotencyKey) {
         Transaction existing = transactionRepository.findByIdempotencyKey(idempotencyKey).orElse(null);
         if (existing != null) {
@@ -61,12 +69,22 @@ public class PaymentService {
         Wallet receiverWallet = walletRepository.findByUserId(receiverUpi.getUserId())
                 .orElseThrow(() -> new IllegalStateException("Receiver has a UPI ID but no wallet"));
 
+        if (senderWallet.getId().equals(receiverWallet.getId())) {
+            throw new SelfPaymentException();
+        }
+
         Transaction transaction = new Transaction();
         transaction.setIdempotencyKey(idempotencyKey);
         transaction.setSenderWalletId(senderWallet.getId());
         transaction.setReceiverWalletId(receiverWallet.getId());
         transaction.setAmount(amount);
-        transaction.setStatus("PENDING");
+        transaction.setStatus(TransactionState.CREATED);
+
+        stateMachine.transition(transaction, TransactionState.SIGNED);
+        stateMachine.transition(transaction, TransactionState.ENCRYPTED);
+        stateMachine.transition(transaction, TransactionState.RELAYED);
+        stateMachine.transition(transaction, TransactionState.RECEIVED);
+        stateMachine.transition(transaction, TransactionState.VERIFIED);
 
         try {
             transactionRepository.saveAndFlush(transaction);
@@ -97,7 +115,7 @@ public class PaymentService {
 
     @Transactional(noRollbackFor = AppException.class)
     public Transaction settle(Transaction transaction) {
-        transaction.setStatus("PROCESSING");
+        stateMachine.transition(transaction, TransactionState.SETTLING);
 
         Wallet senderWallet = walletRepository.findById(transaction.getSenderWalletId())
                 .orElseThrow(() -> new IllegalStateException("Sender wallet vanished mid-settlement"));
@@ -109,7 +127,7 @@ public class PaymentService {
         if (risk.blocked()) {
             fraudDetectionService.recordAlertAndFreeze(senderWallet.getId(), risk);
             FraudSuspectedException ex = new FraudSuspectedException(String.join(",", risk.triggeredRules()));
-            transaction.setStatus("FAILED");
+            stateMachine.transition(transaction, TransactionState.FAILED);
             transaction.setFailureReason(ex.getMessage());
             transactionRepository.save(transaction);
             notificationService.notifyPaymentFailed(transaction, ex.getMessage());
@@ -120,7 +138,7 @@ public class PaymentService {
             senderWallet.debit(transaction.getAmount());
             receiverWallet.credit(transaction.getAmount());
         } catch (AppException ex) {
-            transaction.setStatus("FAILED");
+            stateMachine.transition(transaction, TransactionState.FAILED);
             transaction.setFailureReason(ex.getMessage());
             transactionRepository.save(transaction);
             log.warn("Settlement failed for txn {}: {}", transaction.getId(), ex.getMessage());
@@ -130,7 +148,7 @@ public class PaymentService {
 
         walletRepository.save(senderWallet);
         walletRepository.save(receiverWallet);
-        transaction.setStatus("COMPLETED");
+        stateMachine.transition(transaction, TransactionState.SUCCESS);
         transaction.setSettledAt(Instant.now());
         Transaction saved = transactionRepository.save(transaction);
 
@@ -145,12 +163,9 @@ public class PaymentService {
     @Transactional
     public Transaction reverse(UUID transactionId, UUID adminActorId) {
         Transaction transaction = transactionRepository.findById(transactionId)
-                .orElseThrow(() -> new com.upi.simple.exception.TransactionNotFoundException(transactionId.toString()));
+                .orElseThrow(() -> new TransactionNotFoundException(transactionId.toString()));
 
-        if (!"COMPLETED".equals(transaction.getStatus())) {
-            throw new com.upi.simple.exception.InvalidTransactionStateException(
-                    transactionId.toString(), transaction.getStatus(), "be reversed");
-        }
+        stateMachine.transition(transaction, TransactionState.REVERSED);
 
         Wallet senderWallet = walletRepository.findById(transaction.getSenderWalletId())
                 .orElseThrow(() -> new IllegalStateException("Sender wallet vanished mid-reversal"));
@@ -162,7 +177,6 @@ public class PaymentService {
         walletRepository.save(receiverWallet);
         walletRepository.save(senderWallet);
 
-        transaction.setStatus("REVERSED");
         Transaction saved = transactionRepository.save(transaction);
 
         log.info("REVERSED txn {} — {} moved back from wallet {} to wallet {}",

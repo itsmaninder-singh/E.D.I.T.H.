@@ -2,6 +2,7 @@ package com.upi.simple.service;
 
 import com.upi.simple.dto.*;
 import com.upi.simple.repository.TransactionRepository;
+import com.upi.simple.state.TransactionState;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -34,15 +35,15 @@ public class AnalyticsService {
     }
 
     public SuccessRateResponse successRate() {
-        long completed = transactionRepository.countByStatus("COMPLETED");
-        long failed = transactionRepository.countByStatus("FAILED");
+        long completed = transactionRepository.countByStatus(TransactionState.SUCCESS);
+        long failed = transactionRepository.countByStatus(TransactionState.FAILED);
         long total = completed + failed;
         double rate = total == 0 ? 0.0 : (completed * 100.0) / total;
         return new SuccessRateResponse(completed, failed, Math.round(rate * 100.0) / 100.0);
     }
 
     public AveragePaymentResponse averagePayment() {
-        return new AveragePaymentResponse(transactionRepository.averageCompletedAmount());
+        return new AveragePaymentResponse(transactionRepository.averageAmountForStatus(TransactionState.SUCCESS));
     }
 
     public PeakHourResponse peakHour() {
