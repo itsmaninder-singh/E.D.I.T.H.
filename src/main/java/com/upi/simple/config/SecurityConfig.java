@@ -1,5 +1,6 @@
 package com.upi.simple.config;
 
+import com.upi.simple.security.DeviceIdFilter;
 import com.upi.simple.security.JwtAuthFilter;
 import com.upi.simple.security.RateLimitFilter;
 import org.springframework.context.annotation.Bean;
@@ -25,10 +26,12 @@ public class SecurityConfig {
 
     private final JwtAuthFilter jwtAuthFilter;
     private final RateLimitFilter rateLimitFilter;
+    private final DeviceIdFilter deviceIdFilter;
 
-    public SecurityConfig(JwtAuthFilter jwtAuthFilter, RateLimitFilter rateLimitFilter) {
+    public SecurityConfig(JwtAuthFilter jwtAuthFilter, RateLimitFilter rateLimitFilter, DeviceIdFilter deviceIdFilter) {
         this.jwtAuthFilter = jwtAuthFilter;
         this.rateLimitFilter = rateLimitFilter;
+        this.deviceIdFilter = deviceIdFilter;
     }
 
     @Bean
@@ -55,6 +58,7 @@ public class SecurityConfig {
                     .frameOptions(f -> f.deny())
                     .httpStrictTransportSecurity(hsts -> hsts.includeSubDomains(true))
             )
+            .addFilterBefore(deviceIdFilter, UsernamePasswordAuthenticationFilter.class)
             .addFilterBefore(rateLimitFilter, UsernamePasswordAuthenticationFilter.class)
             .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
 
@@ -66,7 +70,7 @@ public class SecurityConfig {
         CorsConfiguration config = new CorsConfiguration();
         config.setAllowedOrigins(List.of("http://localhost:3000"));
         config.setAllowedMethods(List.of("GET", "POST", "PATCH", "DELETE", "OPTIONS"));
-        config.setAllowedHeaders(List.of("Authorization", "Content-Type"));
+        config.setAllowedHeaders(List.of("Authorization", "Content-Type", "X-Device-Id"));
         config.setAllowCredentials(true);
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();

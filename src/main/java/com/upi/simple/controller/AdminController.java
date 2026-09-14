@@ -13,6 +13,7 @@ import com.upi.simple.repository.FraudAlertRepository;
 import com.upi.simple.repository.ReconciliationIssueRepository;
 import com.upi.simple.repository.TransactionRepository;
 import com.upi.simple.repository.UserRepository;
+import com.upi.simple.repository.WalletRepository;
 import com.upi.simple.service.AuditService;
 import com.upi.simple.service.PaymentService;
 import com.upi.simple.service.ReconciliationService;
@@ -42,12 +43,14 @@ public class AdminController {
     private final PaymentService paymentService;
     private final ReconciliationService reconciliationService;
     private final ReconciliationIssueRepository reconciliationIssueRepository;
+    private final WalletRepository walletRepository;
 
     public AdminController(WalletService walletService, UserRepository userRepository,
                            FraudAlertRepository fraudAlertRepository, TransactionRepository transactionRepository,
                            AuditLogRepository auditLogRepository, AuditService auditService,
                            PaymentService paymentService, ReconciliationService reconciliationService,
-                           ReconciliationIssueRepository reconciliationIssueRepository) {
+                           ReconciliationIssueRepository reconciliationIssueRepository,
+                           WalletRepository walletRepository) {
         this.walletService = walletService;
         this.userRepository = userRepository;
         this.fraudAlertRepository = fraudAlertRepository;
@@ -57,6 +60,7 @@ public class AdminController {
         this.paymentService = paymentService;
         this.reconciliationService = reconciliationService;
         this.reconciliationIssueRepository = reconciliationIssueRepository;
+        this.walletRepository = walletRepository;
     }
 
     @PostMapping("/users/{email}/freeze-wallet")
@@ -157,6 +161,30 @@ public class AdminController {
         return ResponseEntity.ok(issues);
     }
 
+    @GetMapping("/users")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<List<UserSummaryResponse>> listUsers() {
+        List<UserSummaryResponse> users = userRepository.findAll().stream()
+                .map(this::toUserSummary).toList();
+        return ResponseEntity.ok(users);
+    }
+
+    @GetMapping("/wallets")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<List<AdminWalletResponse>> listWallets() {
+        List<AdminWalletResponse> wallets = walletRepository.findAll().stream()
+                .map(this::toAdminWalletResponse).toList();
+        return ResponseEntity.ok(wallets);
+    }
+
+    @GetMapping("/wallets/frozen")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<List<AdminWalletResponse>> listFrozenWallets() {
+        List<AdminWalletResponse> wallets = walletRepository.findByStatus("FROZEN").stream()
+                .map(this::toAdminWalletResponse).toList();
+        return ResponseEntity.ok(wallets);
+    }
+
     private WalletResponse toResponse(Wallet wallet) {
         return new WalletResponse(wallet.getId().toString(), wallet.getBalance(),
                 wallet.getDailyLimit(), wallet.getSpentToday(), wallet.getStatus());
@@ -175,7 +203,20 @@ public class AdminController {
     private AuditLogResponse toAuditResponse(AuditLog log) {
         return new AuditLogResponse(log.getId().toString(),
                 log.getActorId() == null ? null : log.getActorId().toString(),
-                log.getAction(), log.getEntityType(), log.getEntityId(), log.getMetadata(), log.getOccurredAt());
+                log.getAction(), log.getEntityType(), log.getEntityId(), log.getDeviceId(),
+                log.getMetadata(), log.getOccurredAt());
+    }
+
+    private UserSummaryResponse toUserSummary(User user) {
+        return new UserSummaryResponse(user.getId().toString(), user.getEmail(),
+                user.getStatus(), user.getRole(), user.getCreatedAt());
+    }
+
+    private AdminWalletResponse toAdminWalletResponse(Wallet wallet) {
+        String email = userRepository.findById(wallet.getUserId())
+                .map(User::getEmail).orElse("(unknown)");
+        return new AdminWalletResponse(wallet.getId().toString(), email,
+                wallet.getBalance(), wallet.getDailyLimit(), wallet.getStatus());
     }
 
     private ReconciliationIssueResponse toReconciliationResponse(ReconciliationIssue issue) {
