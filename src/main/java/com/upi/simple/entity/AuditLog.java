@@ -24,6 +24,9 @@ public class AuditLog {
     @Column(name = "entity_id", nullable = false)
     private String entityId;
 
+    @Column(name = "device_id")
+    private String deviceId;
+
     @Column
     private String metadata;
 
@@ -40,6 +43,8 @@ public class AuditLog {
     public void setEntityType(String entityType) { this.entityType = entityType; }
     public String getEntityId() { return entityId; }
     public void setEntityId(String entityId) { this.entityId = entityId; }
+    public String getDeviceId() { return deviceId; }
+    public void setDeviceId(String deviceId) { this.deviceId = deviceId; }
     public String getMetadata() { return metadata; }
     public void setMetadata(String metadata) { this.metadata = metadata; }
     public Instant getOccurredAt() { return occurredAt; }

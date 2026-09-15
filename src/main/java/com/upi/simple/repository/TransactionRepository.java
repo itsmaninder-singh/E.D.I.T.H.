@@ -17,6 +17,7 @@ import java.util.UUID;
 public interface TransactionRepository extends JpaRepository<Transaction, UUID> {
     Optional<Transaction> findByIdempotencyKey(String idempotencyKey);
     long countBySenderWalletIdAndCreatedAtAfter(UUID senderWalletId, Instant since);
+    long countBySenderWalletIdAndStatusAndCreatedAtAfter(UUID senderWalletId, TransactionState status, Instant since);
     Page<Transaction> findByStatusOrderByCreatedAtDesc(TransactionState status, Pageable pageable);
     Page<Transaction> findAllByOrderByCreatedAtDesc(Pageable pageable);
 
