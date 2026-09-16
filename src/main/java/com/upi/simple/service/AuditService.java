@@ -2,6 +2,7 @@ package com.upi.simple.service;
 
 import com.upi.simple.entity.AuditLog;
 import com.upi.simple.repository.AuditLogRepository;
+import com.upi.simple.security.DeviceContext;
 import org.springframework.stereotype.Service;
 
 import java.util.UUID;
@@ -21,6 +22,7 @@ public class AuditService {
         log.setAction(action);
         log.setEntityType(entityType);
         log.setEntityId(entityId);
+        log.setDeviceId(DeviceContext.get());
         log.setMetadata(metadata);
         auditLogRepository.save(log);
     }

@@ -5,6 +5,7 @@ import com.upi.simple.entity.Wallet;
 import com.upi.simple.repository.FraudAlertRepository;
 import com.upi.simple.repository.TransactionRepository;
 import com.upi.simple.repository.WalletRepository;
+import com.upi.simple.state.TransactionState;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -27,6 +28,10 @@ public class FraudDetectionService {
     private static final int VELOCITY_SCORE = 50;
     private static final int LARGE_AMOUNT_SCORE = 30;
     private static final int BLOCK_THRESHOLD = 50;
+
+    private static final int FAILED_ATTEMPTS_WINDOW_SECONDS = 300;
+    private static final int FAILED_ATTEMPTS_THRESHOLD_COUNT = 3;
+    private static final int FAILED_ATTEMPTS_SCORE = 40;
 
     private final TransactionRepository transactionRepository;
     private final WalletRepository walletRepository;
@@ -61,6 +66,14 @@ public class FraudDetectionService {
                 && amount.compareTo(dailyLimit.multiply(LARGE_AMOUNT_RATIO)) >= 0) {
             score += LARGE_AMOUNT_SCORE;
             rules.add("LARGE_AMOUNT");
+        }
+
+        Instant failedSince = Instant.now().minusSeconds(FAILED_ATTEMPTS_WINDOW_SECONDS);
+        long recentFailedCount = transactionRepository.countBySenderWalletIdAndStatusAndCreatedAtAfter(
+                senderWalletId, TransactionState.FAILED, failedSince);
+        if (recentFailedCount >= FAILED_ATTEMPTS_THRESHOLD_COUNT) {
+            score += FAILED_ATTEMPTS_SCORE;
+            rules.add("TOO_MANY_FAILED_ATTEMPTS");
         }
 
         boolean blocked = score >= BLOCK_THRESHOLD;
