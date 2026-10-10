@@ -24,6 +24,15 @@ public class Wallet {
     @Column(nullable = false, precision = 19, scale = 2)
     private BigDecimal balance = BigDecimal.ZERO;
 
+    @Column(name = "opening_balance", nullable = false, precision = 19, scale = 2)
+    private BigDecimal openingBalance = BigDecimal.ZERO;
+
+    @Column(name = "offline_quota", nullable = false, precision = 19, scale = 2)
+    private BigDecimal offlineQuota = BigDecimal.ZERO;
+
+    @Column(name = "offline_spent", nullable = false, precision = 19, scale = 2)
+    private BigDecimal offlineSpent = BigDecimal.ZERO;
+
     @Column(name = "daily_limit", nullable = false, precision = 19, scale = 2)
     private BigDecimal dailyLimit;
 
@@ -67,6 +76,22 @@ public class Wallet {
         this.balance = balance.add(amount);
     }
 
+    public void consumeOfflineQuota(BigDecimal amount) {
+        requireActive();
+        if (amount.signum() <= 0) {
+            throw new IllegalArgumentException("Offline quota amount must be positive");
+        }
+        BigDecimal remaining = offlineQuota.subtract(offlineSpent);
+        if (amount.compareTo(remaining) > 0) {
+            throw new LimitExceededException(id.toString());
+        }
+        this.offlineSpent = offlineSpent.add(amount);
+    }
+
+    public void resetOfflineSpent() {
+        this.offlineSpent = BigDecimal.ZERO;
+    }
+
     public void freeze() { this.status = "FROZEN"; }
     public void unfreeze() { this.status = "ACTIVE"; }
 
@@ -90,6 +115,8 @@ public class Wallet {
     public void setUserId(UUID userId) { this.userId = userId; }
     public BigDecimal getBalance() { return balance; }
     public void setBalance(BigDecimal balance) { this.balance = balance; }
+    public BigDecimal getOpeningBalance() { return openingBalance; }
+    public void setOpeningBalance(BigDecimal openingBalance) { this.openingBalance = openingBalance; }
     public BigDecimal getDailyLimit() { return dailyLimit; }
     public void setDailyLimit(BigDecimal dailyLimit) { this.dailyLimit = dailyLimit; }
     public BigDecimal getSpentToday() { return spentToday; }
@@ -97,4 +124,8 @@ public class Wallet {
     public String getStatus() { return status; }
     public Instant getCreatedAt() { return createdAt; }
     public Long getVersion() { return version; }
+    public BigDecimal getOfflineQuota() { return offlineQuota; }
+    public void setOfflineQuota(BigDecimal offlineQuota) { this.offlineQuota = offlineQuota; }
+    public BigDecimal getOfflineSpent() { return offlineSpent; }
+    public void setOfflineSpent(BigDecimal offlineSpent) { this.offlineSpent = offlineSpent; }
 }

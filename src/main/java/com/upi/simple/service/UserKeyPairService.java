@@ -28,13 +28,23 @@ public class UserKeyPairService {
             return null;
         }
 
+        UserSigningKey record = userSigningKeyRepository.findByUserId(userId).orElse(null);
+        if (record != null && record.getPrivateKey() != null) {
+            deviceKeyStore.store(userId, EcKeyGenerator.decodePrivateKey(record.getPrivateKey()));
+            return record.getPrivateKey();
+        }
+
+        if (record == null) {
+            record = new UserSigningKey();
+            record.setUserId(userId);
+        }
+
         KeyPair keyPair = EcKeyGenerator.generate();
-        UserSigningKey record = userSigningKeyRepository.findByUserId(userId).orElseGet(UserSigningKey::new);
-        record.setUserId(userId);
         record.setPublicKey(EcKeyGenerator.encodePublicKey(keyPair.getPublic()));
+        record.setPrivateKey(EcKeyGenerator.encodePrivateKey(keyPair.getPrivate()));
         userSigningKeyRepository.save(record);
 
         deviceKeyStore.store(userId, keyPair.getPrivate());
-        return EcKeyGenerator.encodePrivateKey(keyPair.getPrivate());
+        return record.getPrivateKey();
     }
 }

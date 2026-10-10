@@ -116,6 +116,14 @@ public class OfflinePaymentService {
             return OfflineIngestResult.invalid(packetHash, "self_payment");
         }
 
+        try {
+            senderWallet.consumeOfflineQuota(payload.getAmount());
+            walletRepository.save(senderWallet);
+        } catch (Exception ex) {
+            log.warn("Offline quota exceeded for packet {}: {}", shortHash(packetHash), ex.getMessage());
+            return OfflineIngestResult.rejected(packetHash, "offline_quota_exceeded");
+        }
+
         Transaction transaction = new Transaction();
         transaction.setIdempotencyKey(packetHash);
         transaction.setSenderWalletId(senderWallet.getId());

@@ -62,6 +62,7 @@ public class DemoDataSeeder implements ApplicationRunner {
             wallet.setDailyLimit(new BigDecimal("2000.00"));
             wallet.setBalance(balance);
             wallet.setOpeningBalance(balance);
+            wallet.setOfflineQuota(new BigDecimal("500.00"));
             walletRepository.save(wallet);
 
             upiIdService.register(user.getId(), vpa);
@@ -70,7 +71,7 @@ public class DemoDataSeeder implements ApplicationRunner {
 
         boolean rotated = userKeyPairService.ensureDeviceKeyAvailable(user.getId()) != null;
         if (rotated) {
-            log.info("Signing key (re)established for {} — DeviceKeyStore is in-memory and is wiped on every restart", email);
+            log.info("Signing key (re)established for {} — keys are now persisted to database", email);
         }
     }
 }

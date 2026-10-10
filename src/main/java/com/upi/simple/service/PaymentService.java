@@ -16,6 +16,7 @@ import com.upi.simple.state.TransactionStateMachine;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -30,6 +31,8 @@ public class PaymentService {
     private static final Logger log = LoggerFactory.getLogger(PaymentService.class);
     private static final int CLAIM_WAIT_RETRIES = 20;
     private static final long CLAIM_WAIT_MILLIS = 50;
+    private static final int SETTLE_MAX_RETRIES = 3;
+    private static final long SETTLE_RETRY_BASE_MILLIS = 50;
 
     private final UpiIdRepository upiIdRepository;
     private final WalletRepository walletRepository;
@@ -38,11 +41,12 @@ public class PaymentService {
     private final FraudDetectionService fraudDetectionService;
     private final AuditService auditService;
     private final TransactionStateMachine stateMachine;
+    private final WalletEventService walletEventService;
 
     public PaymentService(UpiIdRepository upiIdRepository, WalletRepository walletRepository,
                           TransactionRepository transactionRepository, NotificationService notificationService,
                           FraudDetectionService fraudDetectionService, AuditService auditService,
-                          TransactionStateMachine stateMachine) {
+                          TransactionStateMachine stateMachine, WalletEventService walletEventService) {
         this.upiIdRepository = upiIdRepository;
         this.walletRepository = walletRepository;
         this.transactionRepository = transactionRepository;
@@ -50,6 +54,7 @@ public class PaymentService {
         this.fraudDetectionService = fraudDetectionService;
         this.auditService = auditService;
         this.stateMachine = stateMachine;
+        this.walletEventService = walletEventService;
     }
 
   
@@ -113,8 +118,32 @@ public class PaymentService {
                         + idempotencyKey);
     }
 
-    @Transactional(noRollbackFor = AppException.class)
     public Transaction settle(Transaction transaction) {
+        for (int attempt = 0; attempt <= SETTLE_MAX_RETRIES; attempt++) {
+            try {
+                return settleInternal(transaction);
+            } catch (ObjectOptimisticLockingFailureException ex) {
+                if (attempt == SETTLE_MAX_RETRIES) {
+                    log.error("Settlement failed after {} retries due to optimistic lock contention for txn {}",
+                            SETTLE_MAX_RETRIES, transaction.getId());
+                    throw ex;
+                }
+                long delay = SETTLE_RETRY_BASE_MILLIS * (attempt + 1);
+                log.warn("Optimistic lock conflict on attempt {} for txn {}, retrying in {}ms",
+                        attempt + 1, transaction.getId(), delay);
+                try {
+                    Thread.sleep(delay);
+                } catch (InterruptedException ie) {
+                    Thread.currentThread().interrupt();
+                    throw ex;
+                }
+            }
+        }
+        throw new IllegalStateException("Unreachable");
+    }
+
+    @Transactional(noRollbackFor = AppException.class)
+    public Transaction settleInternal(Transaction transaction) {
         stateMachine.transition(transaction, TransactionState.SETTLING);
 
         Wallet senderWallet = walletRepository.findById(transaction.getSenderWalletId())
@@ -148,6 +177,8 @@ public class PaymentService {
 
         walletRepository.save(senderWallet);
         walletRepository.save(receiverWallet);
+        walletEventService.recordDebit(senderWallet.getId(), transaction.getAmount(), senderWallet.getBalance(), transaction.getId());
+        walletEventService.recordCredit(receiverWallet.getId(), transaction.getAmount(), receiverWallet.getBalance(), transaction.getId());
         stateMachine.transition(transaction, TransactionState.SUCCESS);
         transaction.setSettledAt(Instant.now());
         Transaction saved = transactionRepository.save(transaction);
@@ -160,8 +191,32 @@ public class PaymentService {
         return saved;
     }
 
-    @Transactional
     public Transaction reverse(UUID transactionId, UUID adminActorId) {
+        for (int attempt = 0; attempt <= SETTLE_MAX_RETRIES; attempt++) {
+            try {
+                return reverseInternal(transactionId, adminActorId);
+            } catch (ObjectOptimisticLockingFailureException ex) {
+                if (attempt == SETTLE_MAX_RETRIES) {
+                    log.error("Reversal failed after {} retries due to optimistic lock contention for txn {}",
+                            SETTLE_MAX_RETRIES, transactionId);
+                    throw ex;
+                }
+                long delay = SETTLE_RETRY_BASE_MILLIS * (attempt + 1);
+                log.warn("Optimistic lock conflict on attempt {} for reverse txn {}, retrying in {}ms",
+                        attempt + 1, transactionId, delay);
+                try {
+                    Thread.sleep(delay);
+                } catch (InterruptedException ie) {
+                    Thread.currentThread().interrupt();
+                    throw ex;
+                }
+            }
+        }
+        throw new IllegalStateException("Unreachable");
+    }
+
+    @Transactional
+    public Transaction reverseInternal(UUID transactionId, UUID adminActorId) {
         Transaction transaction = transactionRepository.findById(transactionId)
                 .orElseThrow(() -> new TransactionNotFoundException(transactionId.toString()));
 
@@ -176,6 +231,8 @@ public class PaymentService {
         senderWallet.credit(transaction.getAmount());
         walletRepository.save(receiverWallet);
         walletRepository.save(senderWallet);
+        walletEventService.recordDebit(receiverWallet.getId(), transaction.getAmount(), receiverWallet.getBalance(), transaction.getId());
+        walletEventService.recordCredit(senderWallet.getId(), transaction.getAmount(), senderWallet.getBalance(), transaction.getId());
 
         Transaction saved = transactionRepository.save(transaction);
 

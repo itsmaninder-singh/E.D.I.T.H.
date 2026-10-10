@@ -18,6 +18,9 @@ public class UserSigningKey {
     @Column(name = "public_key", nullable = false, columnDefinition = "TEXT")
     private String publicKey;
 
+    @Column(name = "private_key", columnDefinition = "TEXT")
+    private String privateKey;
+
     @Column(nullable = false)
     private String algorithm = "EC-secp256r1";
 
@@ -30,6 +33,8 @@ public class UserSigningKey {
     public void setUserId(UUID userId) { this.userId = userId; }
     public String getPublicKey() { return publicKey; }
     public void setPublicKey(String publicKey) { this.publicKey = publicKey; }
+    public String getPrivateKey() { return privateKey; }
+    public void setPrivateKey(String privateKey) { this.privateKey = privateKey; }
     public String getAlgorithm() { return algorithm; }
     public void setAlgorithm(String algorithm) { this.algorithm = algorithm; }
     public Instant getCreatedAt() { return createdAt; }
