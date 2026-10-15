@@ -187,7 +187,8 @@ public class AdminController {
 
     private WalletResponse toResponse(Wallet wallet) {
         return new WalletResponse(wallet.getId().toString(), wallet.getBalance(),
-                wallet.getDailyLimit(), wallet.getSpentToday(), wallet.getStatus());
+                wallet.getDailyLimit(), wallet.getSpentToday(), wallet.getStatus(),
+                wallet.getOfflineQuota(), wallet.getOfflineSpent());
     }
 
     private FraudAlertResponse toAlertResponse(FraudAlert alert) {

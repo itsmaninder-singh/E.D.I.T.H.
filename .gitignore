@@ -32,3 +32,8 @@ target/
 *.log
 hs_err_pid*
 replay_pid*
+
+### Frontend ###
+frontend/node_modules/
+frontend/dist/
+

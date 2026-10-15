@@ -27,6 +27,7 @@ public class WalletController {
         Wallet wallet = walletService.getByUserId(userId);
         return ResponseEntity.ok(new WalletResponse(
                 wallet.getId().toString(), wallet.getBalance(), wallet.getDailyLimit(),
-                wallet.getSpentToday(), wallet.getStatus()));
+                wallet.getSpentToday(), wallet.getStatus(),
+                wallet.getOfflineQuota(), wallet.getOfflineSpent()));
     }
 }

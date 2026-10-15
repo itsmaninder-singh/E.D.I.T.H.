@@ -1,0 +1,1227 @@
+/* ==========================================================================
+   GOOGLE PAY PALETTE + APPLE TYPOGRAPHY (SF PRO) DESIGN SYSTEM
+   ========================================================================== */
+
+:root {
+  /* Google Pay Signature Palette */
+  --gpay-blue: #1a73e8;
+  --gpay-blue-dark: #1557b0;
+  --gpay-blue-light: #4285f4;
+  --gpay-blue-subtle: #e8f0fe;
+  
+  --gpay-green: #1e8e3e;
+  --gpay-green-dark: #137333;
+  --gpay-green-subtle: #e6f4ea;
+
+  --gpay-red: #d93025;
+  --gpay-red-dark: #b31412;
+  --gpay-red-subtle: #fce8e6;
+
+  --gpay-yellow: #f9ab00;
+  --gpay-yellow-subtle: #fef7e0;
+
+  /* Surfaces & Backgrounds - Google Clean Material with Apple Glass depth */
+  --bg-page: #f8fafd;
+  --bg-surface: #ffffff;
+  --bg-surface-elevated: #ffffff;
+  --bg-card: #ffffff;
+  --border-light: #e0e5ed;
+  --border-focus: #1a73e8;
+
+  /* Apple SF Typography Colors */
+  --text-primary: #1f1f1f;
+  --text-secondary: #5f6368;
+  --text-tertiary: #80868b;
+  --text-on-blue: #ffffff;
+
+  /* Apple Rounded Radius & Shadows */
+  --radius-xs: 8px;
+  --radius-sm: 12px;
+  --radius-md: 18px;
+  --radius-lg: 24px;
+  --radius-pill: 9999px;
+
+  --shadow-sm: 0 1px 3px rgba(60, 64, 67, 0.08), 0 1px 2px rgba(60, 64, 67, 0.06);
+  --shadow-card: 0 4px 16px rgba(60, 64, 67, 0.08), 0 1px 4px rgba(60, 64, 67, 0.04);
+  --shadow-elevated: 0 12px 28px rgba(60, 64, 67, 0.12), 0 2px 8px rgba(60, 64, 67, 0.06);
+  --shadow-blue-glow: 0 8px 24px rgba(26, 115, 232, 0.32);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  /* Apple SF Pro Typography */
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  background-color: var(--bg-page);
+  background-image: radial-gradient(at 0% 0%, rgba(232, 240, 254, 0.6) 0px, transparent 50%),
+                    radial-gradient(at 100% 100%, rgba(230, 244, 234, 0.4) 0px, transparent 50%);
+  background-attachment: fixed;
+  color: var(--text-primary);
+  min-height: 100vh;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ==========================================================================
+   NAVBAR (Apple Glass Blur + Google 4-Color Accents)
+   ========================================================================== */
+
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 32px;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid var(--border-light);
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.03);
+}
+
+.navbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 800; /* Apple Heavy Weight */
+  font-size: 20px;
+  letter-spacing: -0.03em;
+  color: #202124;
+  text-decoration: none;
+}
+
+.gpay-dots {
+  display: inline-flex;
+  gap: 3px;
+  align-items: center;
+}
+
+.gdot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  animation: dotBounce 2s ease-in-out infinite;
+}
+.gdot.blue { background-color: #4285f4; animation-delay: 0s; }
+.gdot.red { background-color: #ea4335; animation-delay: 0.2s; }
+.gdot.yellow { background-color: #fbbc04; animation-delay: 0.4s; }
+.gdot.green { background-color: #34a853; animation-delay: 0.6s; }
+
+@keyframes dotBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+.navbar-links {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.navbar-links a {
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600; /* Apple Semi-Bold */
+  letter-spacing: -0.01em;
+  padding: 8px 16px;
+  border-radius: var(--radius-pill);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.navbar-links a:hover {
+  color: var(--gpay-blue);
+  background: var(--gpay-blue-subtle);
+}
+
+.navbar-links a.active {
+  color: var(--gpay-blue);
+  background: var(--gpay-blue-subtle);
+  font-weight: 700; /* Apple Bold */
+}
+
+.navbar-user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.user-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #f1f3f4;
+  padding: 5px 14px;
+  border-radius: var(--radius-pill);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.user-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--gpay-blue), #4285f4);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800; /* Apple Extra Bold */
+  font-size: 13px;
+  box-shadow: 0 2px 6px rgba(26, 115, 232, 0.3);
+}
+
+.role-tag {
+  font-size: 10px;
+  font-weight: 800; /* Apple Heavy */
+  padding: 2px 7px;
+  border-radius: var(--radius-pill);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.role-tag.admin {
+  background: var(--gpay-yellow-subtle);
+  color: #b06000;
+  border: 1px solid rgba(249, 171, 0, 0.4);
+}
+
+.role-tag.user {
+  background: var(--gpay-blue-subtle);
+  color: var(--gpay-blue);
+}
+
+.logout-btn {
+  background: var(--gpay-red-subtle) !important;
+  color: var(--gpay-red) !important;
+  border: 1px solid rgba(217, 48, 37, 0.2) !important;
+  padding: 7px 16px !important;
+  border-radius: var(--radius-pill) !important;
+  cursor: pointer;
+  font-size: 13px !important;
+  font-weight: 700 !important; /* Apple Bold */
+  margin: 0 !important;
+  box-shadow: none !important;
+  transition: all 0.2s ease !important;
+}
+
+.logout-btn:hover {
+  background: #f8d7da !important;
+  color: var(--gpay-red-dark) !important;
+  transform: translateY(-1px);
+}
+
+/* ==========================================================================
+   LAYOUT & CONTAINER
+   ========================================================================== */
+
+.page-container {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 36px 24px 70px;
+  animation: appleFadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes appleFadeIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.page-header {
+  margin-bottom: 26px;
+}
+
+.page-header h1 {
+  font-size: 32px;
+  font-weight: 800; /* Apple Bold Large Title */
+  letter-spacing: -0.035em;
+  color: #202124;
+}
+
+.page-header p {
+  color: var(--text-secondary);
+  font-size: 14.5px;
+  font-weight: 500;
+  margin-top: 4px;
+}
+
+/* ==========================================================================
+   CARDS & SURFACES (Apple Smooth Rounded Style)
+   ========================================================================== */
+
+.card {
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  padding: 26px 28px;
+  margin-bottom: 24px;
+  border: 1px solid var(--border-light);
+  box-shadow: var(--shadow-card);
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.card:hover {
+  box-shadow: var(--shadow-elevated);
+  border-color: #cbd5e1;
+}
+
+.card h2 {
+  font-size: 20px;
+  font-weight: 800; /* Apple Heavy */
+  letter-spacing: -0.02em;
+  margin-bottom: 14px;
+  color: #202124;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.card h3 {
+  font-size: 15px;
+  font-weight: 700; /* Apple Bold */
+  letter-spacing: -0.01em;
+  margin: 18px 0 10px;
+  color: var(--text-secondary);
+}
+
+/* ==========================================================================
+   GOOGLE PAY BLUE HERO CARD (Apple Curved Geometry + SF Tabular Numbers)
+   ========================================================================== */
+
+.balance-card {
+  position: relative;
+  background: linear-gradient(135deg, #1a73e8 0%, #1557b0 65%, #0d47a1 100%);
+  border-radius: var(--radius-lg);
+  padding: 34px 32px;
+  margin-bottom: 28px;
+  color: var(--text-on-blue);
+  box-shadow: var(--shadow-blue-glow);
+  overflow: hidden;
+  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.balance-card::after {
+  content: '';
+  position: absolute;
+  top: -60px;
+  right: -60px;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0) 70%);
+  pointer-events: none;
+}
+
+.balance-card.flash {
+  background: linear-gradient(135deg, #1e8e3e 0%, #137333 100%);
+  box-shadow: 0 12px 32px rgba(30, 142, 62, 0.4);
+  animation: gpayFlash 0.8s ease;
+}
+
+@keyframes gpayFlash {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.02); }
+  100% { transform: scale(1); }
+}
+
+.balance-card.frozen {
+  background: linear-gradient(135deg, #5f6368 0%, #3c4043 100%);
+  box-shadow: 0 12px 32px rgba(95, 99, 104, 0.3);
+}
+
+.balance-top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.balance-label {
+  font-size: 13px;
+  font-weight: 700; /* Apple Bold */
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.balance-chip-icon {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #ffffff;
+}
+
+.balance-amount {
+  /* Apple Giant SF Pro Tabular Numbers */
+  font-size: 50px;
+  font-weight: 900; /* Apple Black / Extra Bold */
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  color: #ffffff;
+  margin: 6px 0 22px;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.balance-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 16px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.meta-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.meta-item .meta-label {
+  font-size: 11.5px;
+  font-weight: 600; /* Apple Semi-Bold */
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.meta-item .meta-val {
+  font-size: 17px;
+  font-weight: 800; /* Apple Bold */
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  margin-top: 2px;
+}
+
+.quota-bar-wrap {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.quota-bar-header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12.5px;
+  font-weight: 700; /* Apple Bold */
+  color: rgba(255, 255, 255, 0.9);
+  margin-bottom: 8px;
+}
+
+.quota-track {
+  width: 100%;
+  height: 9px;
+  background: rgba(0, 0, 0, 0.25);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+
+.quota-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #34a853, #66bb6a);
+  border-radius: var(--radius-pill);
+  transition: width 0.5s ease;
+}
+
+.ws-indicator {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 800; /* Apple Bold */
+  letter-spacing: 0.02em;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(8px);
+  color: #ffffff;
+}
+
+.ws-indicator.live {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.ws-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #e0e0e0;
+}
+
+.ws-indicator.live .ws-dot {
+  background: #34a853; /* Google Green */
+  box-shadow: 0 0 10px #34a853;
+  animation: pulseDotGpay 1.5s ease-in-out infinite;
+}
+
+@keyframes pulseDotGpay {
+  0% { transform: scale(0.9); opacity: 0.8; }
+  50% { transform: scale(1.3); opacity: 1; }
+  100% { transform: scale(0.9); opacity: 0.8; }
+}
+
+/* ==========================================================================
+   QUICK ACTION BUTTONS GRID (Google Pay Style Circles & Cards)
+   ========================================================================== */
+
+.action-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.action-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 20px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  text-decoration: none;
+  box-shadow: var(--shadow-sm);
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  cursor: pointer;
+}
+
+.action-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-card);
+  border-color: #bcd4fa;
+  background: #ffffff;
+}
+
+.action-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.action-card:hover .action-icon {
+  transform: scale(1.08);
+}
+
+.action-card:nth-child(1) .action-icon { background: var(--gpay-blue-subtle); color: var(--gpay-blue); }
+.action-card:nth-child(2) .action-icon { background: var(--gpay-green-subtle); color: var(--gpay-green); }
+.action-card:nth-child(3) .action-icon { background: var(--gpay-yellow-subtle); color: #b06000; }
+.action-card:nth-child(4) .action-icon { background: var(--gpay-red-subtle); color: var(--gpay-red); }
+
+.action-content h3 {
+  font-size: 15px;
+  font-weight: 800; /* Apple Bold */
+  letter-spacing: -0.015em;
+  margin: 0;
+  color: #202124;
+}
+
+.action-content p {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  font-weight: 500;
+  margin-top: 2px;
+}
+
+/* ==========================================================================
+   INPUTS, FORMS & BUTTONS (Google Pay Rounded Material)
+   ========================================================================== */
+
+label {
+  display: block;
+  margin: 16px 0 6px;
+  font-size: 12px;
+  font-weight: 800; /* Apple Bold Label */
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-secondary);
+}
+
+input, select, textarea {
+  width: 100%;
+  padding: 13px 16px;
+  background: #ffffff;
+  border: 1.5px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  color: #202124;
+  font-size: 15px;
+  font-family: inherit;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--gpay-blue);
+  box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.15);
+}
+
+input::placeholder {
+  color: #9aa0a6;
+  font-weight: 400;
+}
+
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--gpay-blue);
+  color: #ffffff;
+  border: none;
+  padding: 13px 24px;
+  border-radius: var(--radius-pill); /* Google Pay Signature Pill */
+  cursor: pointer;
+  font-size: 14.5px;
+  font-weight: 700; /* Apple Bold */
+  letter-spacing: -0.01em;
+  margin-top: 18px;
+  box-shadow: 0 2px 6px rgba(26, 115, 232, 0.25);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+button:hover:not(:disabled) {
+  background: var(--gpay-blue-dark);
+  box-shadow: 0 4px 12px rgba(26, 115, 232, 0.35);
+  transform: translateY(-1px);
+}
+
+button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+button:disabled {
+  background: #dadce0;
+  color: #80868b;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+button.danger {
+  background: var(--gpay-red);
+  box-shadow: 0 2px 6px rgba(217, 48, 37, 0.25);
+}
+
+button.danger:hover:not(:disabled) {
+  background: var(--gpay-red-dark);
+  box-shadow: 0 4px 12px rgba(217, 48, 37, 0.35);
+}
+
+button.secondary {
+  background: #f1f3f4;
+  color: var(--text-primary);
+  box-shadow: none;
+}
+
+button.secondary:hover:not(:disabled) {
+  background: #e8eaed;
+}
+
+button.link-button {
+  background: none;
+  color: var(--gpay-blue);
+  border: none;
+  padding: 0;
+  box-shadow: none;
+  font-size: 14px;
+  font-weight: 700; /* Apple Bold */
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+button.link-button:hover {
+  color: var(--gpay-blue-dark);
+  transform: none;
+}
+
+/* ==========================================================================
+   AMOUNT CHIPS & QUICK PICKS (Google Pay Pills)
+   ========================================================================== */
+
+.amount-chips {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+
+.amount-chip {
+  padding: 8px 16px;
+  font-size: 14px;
+  font-weight: 700; /* Apple Bold */
+  background: var(--gpay-blue-subtle);
+  border: 1px solid rgba(26, 115, 232, 0.25);
+  border-radius: var(--radius-pill);
+  color: var(--gpay-blue);
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.amount-chip:hover {
+  background: var(--gpay-blue);
+  color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 3px 8px rgba(26, 115, 232, 0.3);
+}
+
+.quick-pick {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+.quick-pick button {
+  margin-top: 0;
+  padding: 7px 14px;
+  font-size: 13px;
+  font-weight: 700; /* Apple Bold */
+  background: #f1f3f4;
+  color: var(--text-primary);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-pill);
+  box-shadow: none;
+}
+
+.quick-pick button:hover {
+  background: var(--gpay-blue-subtle);
+  color: var(--gpay-blue);
+  border-color: #bcd4fa;
+  transform: translateY(-1px);
+}
+
+/* ==========================================================================
+   AUTH PAGE & QUICK PERSONA SELECTOR (Google Material Card)
+   ========================================================================== */
+
+.auth-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100vh - 80px);
+  padding: 30px 20px;
+}
+
+.auth-card {
+  position: relative;
+  background: #ffffff;
+  padding: 42px 36px;
+  border-radius: var(--radius-lg);
+  width: 100%;
+  max-width: 440px;
+  border: 1px solid var(--border-light);
+  box-shadow: var(--shadow-elevated);
+  animation: authScale 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes authScale {
+  from { opacity: 0; transform: scale(0.96) translateY(10px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.auth-card h1 {
+  text-align: center;
+  font-size: 28px;
+  font-weight: 900; /* Apple Black */
+  letter-spacing: -0.03em;
+  color: #202124;
+}
+
+.subtitle {
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 24px;
+}
+
+.auth-card button[type="submit"] {
+  width: 100%;
+  padding: 14px;
+  font-size: 15.5px;
+  font-weight: 800; /* Apple Bold */
+  margin-top: 22px;
+}
+
+.switch-link {
+  text-align: center;
+  margin-top: 20px;
+  font-size: 14px;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.switch-link a {
+  color: var(--gpay-blue);
+  text-decoration: none;
+  font-weight: 700; /* Apple Bold */
+}
+
+.persona-selector {
+  margin-top: 26px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border-light);
+}
+
+.persona-title {
+  font-size: 11px;
+  font-weight: 800; /* Apple Heavy */
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+  text-align: center;
+  letter-spacing: 0.06em;
+  margin-bottom: 12px;
+}
+
+.persona-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.persona-btn {
+  margin-top: 0;
+  padding: 10px 12px;
+  background: #f8fafd;
+  border: 1.5px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-size: 12.5px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: none;
+}
+
+.persona-btn:hover {
+  background: var(--gpay-blue-subtle);
+  border-color: #bcd4fa;
+  transform: translateY(-1px);
+}
+
+.persona-btn.active {
+  background: var(--gpay-blue-subtle);
+  border-color: var(--gpay-blue);
+}
+
+/* ==========================================================================
+   ALERTS & BANNERS (Google Tinted Alert Boxes)
+   ========================================================================== */
+
+.error-banner, .success-banner, .info-banner {
+  padding: 14px 16px;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-weight: 600; /* Apple Semi-Bold */
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  animation: bannerSlide 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes bannerSlide {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.error-banner {
+  background: var(--gpay-red-subtle);
+  color: var(--gpay-red-dark);
+  border: 1px solid rgba(217, 48, 37, 0.25);
+}
+
+.success-banner {
+  background: var(--gpay-green-subtle);
+  color: var(--gpay-green-dark);
+  border: 1px solid rgba(30, 142, 62, 0.25);
+}
+
+.info-banner {
+  background: var(--gpay-blue-subtle);
+  color: var(--gpay-blue-dark);
+  border: 1px solid rgba(26, 115, 232, 0.25);
+}
+
+/* ==========================================================================
+   EVENT LIST & LIVE FEED (Apple Style Clean Grouped List)
+   ========================================================================== */
+
+.event-list {
+  list-style: none;
+  margin-top: 14px;
+}
+
+.event-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  background: #ffffff;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  margin-bottom: 10px;
+  font-size: 14px;
+  box-shadow: 0 1px 3px rgba(60, 64, 67, 0.04);
+}
+
+.event-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.event-icon-circle {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  background: var(--gpay-blue-subtle);
+  color: var(--gpay-blue);
+}
+
+.event-name {
+  font-weight: 800; /* Apple Heavy */
+  color: #202124;
+}
+
+.event-time {
+  font-size: 12px;
+  color: var(--text-tertiary);
+  font-weight: 500;
+}
+
+.event-balance-tag {
+  font-weight: 800; /* Apple Bold */
+  font-variant-numeric: tabular-nums;
+  color: var(--gpay-green-dark);
+  font-size: 15px;
+}
+
+/* ==========================================================================
+   QR SCANNER & CAMERA (Google Lens / Apple Camera Clean Style)
+   ========================================================================== */
+
+.scanner-frame {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  margin: 18px auto;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+  border: 3px solid var(--gpay-blue);
+}
+
+.scanner-video {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.scanner-laser {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, var(--gpay-blue), #4285f4, transparent);
+  box-shadow: 0 0 12px var(--gpay-blue);
+  animation: laserScanGpay 2s ease-in-out infinite alternate;
+}
+
+@keyframes laserScanGpay {
+  0% { top: 6%; }
+  100% { top: 92%; }
+}
+
+.scanner-corners {
+  position: absolute;
+  inset: 14px;
+  pointer-events: none;
+  border: 2px dashed rgba(255, 255, 255, 0.4);
+  border-radius: 12px;
+}
+
+.qr-image-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 20px;
+  background: white;
+  border-radius: var(--radius-md);
+  width: fit-content;
+  margin: 18px auto;
+  box-shadow: var(--shadow-elevated);
+  border: 1px solid var(--border-light);
+}
+
+.qr-code-img {
+  width: 220px;
+  height: 220px;
+  display: block;
+}
+
+/* ==========================================================================
+   MESH TOPOLOGY CANVAS
+   ========================================================================== */
+
+.mesh-canvas {
+  position: relative;
+  margin: 20px auto 0;
+  background: #ffffff;
+  border-radius: var(--radius-lg);
+  overflow: visible;
+  border: 1px solid var(--border-light);
+  box-shadow: var(--shadow-card);
+}
+
+.mesh-svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+
+.mesh-link-faint {
+  stroke: #dadce0;
+  stroke-width: 2;
+  stroke-dasharray: 4 4;
+}
+
+.mesh-link-bridge {
+  stroke: var(--gpay-green);
+  stroke-width: 2.5;
+  stroke-dasharray: 6 4;
+  animation: dashFlowGpay 1.2s linear infinite;
+}
+
+@keyframes dashFlowGpay {
+  to { stroke-dashoffset: -20; }
+}
+
+.mesh-node {
+  position: absolute;
+  width: 100px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.device-node {
+  background: #ffffff;
+  border: 2px solid #dadce0;
+  border-radius: var(--radius-md);
+  padding: 12px 8px;
+  color: var(--text-primary);
+  box-shadow: 0 4px 12px rgba(60, 64, 67, 0.08);
+  transition: all 0.3s ease;
+}
+
+.device-node.bridge {
+  border-color: var(--gpay-green);
+  box-shadow: 0 0 0 3px rgba(30, 142, 62, 0.2);
+}
+
+.backend-node {
+  background: linear-gradient(135deg, #1a73e8, #1557b0);
+  color: white;
+  border-radius: var(--radius-md);
+  padding: 12px 8px;
+  box-shadow: 0 6px 18px rgba(26, 115, 232, 0.35);
+}
+
+.mesh-node-icon { font-size: 24px; }
+.mesh-node-label {
+  font-size: 11.5px;
+  font-weight: 800; /* Apple Bold */
+  margin-top: 4px;
+}
+
+.packet-count-badge {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  background: var(--gpay-red);
+  color: white;
+  border-radius: var(--radius-pill);
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11.5px;
+  font-weight: 900; /* Apple Heavy */
+  box-shadow: 0 2px 6px rgba(217, 48, 37, 0.4);
+}
+
+.pulse-receive {
+  border: 3px solid var(--gpay-blue);
+  animation: pulseRing 0.9s ease-out;
+}
+
+.pulse-inject {
+  border: 3px solid var(--gpay-green);
+  animation: pulseRing 0.9s ease-out;
+}
+
+@keyframes pulseRing {
+  from { transform: scale(0.6); opacity: 1; }
+  to { transform: scale(2.2); opacity: 0; }
+}
+
+.outcome-badge-stack {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+
+.outcome-badge {
+  color: white;
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+}
+
+.mesh-legend {
+  display: flex;
+  gap: 20px;
+  margin-top: 14px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.legend-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+
+.bridge-dot { background: var(--gpay-green); }
+.offline-dot { background: #dadce0; }
+
+/* ==========================================================================
+   TABS & DATA DISPLAY
+   ========================================================================== */
+
+.tab-bar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 24px;
+  border-bottom: 1.5px solid var(--border-light);
+  padding-bottom: 8px;
+  overflow-x: auto;
+}
+
+.tab-bar button {
+  background: transparent;
+  color: var(--text-secondary);
+  border: none;
+  border-radius: var(--radius-pill);
+  padding: 9px 18px;
+  margin-top: 0;
+  box-shadow: none;
+  font-size: 14px;
+  font-weight: 700; /* Apple Bold */
+}
+
+.tab-bar button:hover {
+  background: #f1f3f4;
+  color: var(--text-primary);
+  transform: none;
+}
+
+.tab-bar button.active {
+  background: var(--gpay-blue-subtle);
+  color: var(--gpay-blue);
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 14px;
+  font-size: 14px;
+}
+
+.data-table th, .data-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border-light);
+  text-align: left;
+}
+
+.data-table th {
+  color: var(--text-secondary);
+  font-weight: 800; /* Apple Bold */
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  background: #f8fafd;
+}
+
+.stat-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 16px;
+  margin: 18px 0;
+}
+
+.stat-card {
+  background: #f8fafd;
+  padding: 18px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-light);
+}
+
+.stat-card .stat-label {
+  font-size: 12px;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  font-weight: 700; /* Apple Bold */
+}
+
+.stat-card .stat-value {
+  font-size: 26px;
+  font-weight: 900; /* Apple Heavy */
+  font-variant-numeric: tabular-nums;
+  color: #202124;
+  margin-top: 4px;
+}
+
+.log-box {
+  background: #202124;
+  color: #a8dadc;
+  padding: 16px;
+  border-radius: var(--radius-sm);
+  max-height: 240px;
+  overflow-y: auto;
+  font-family: 'SF Mono', Consolas, monospace;
+  font-size: 12.5px;
+}
