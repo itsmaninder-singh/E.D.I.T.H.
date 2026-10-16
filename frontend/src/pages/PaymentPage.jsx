@@ -56,10 +56,7 @@ export default function PaymentPage() {
       </div>
 
       <form className="card" onSubmit={handleSubmit}>
-        <h2>
-          <span>💸</span>
-          <span>Transfer Details</span>
-        </h2>
+        <h2>Transfer Details</h2>
 
         <label>Receiver UPI ID (VPA)</label>
         <input
@@ -78,7 +75,7 @@ export default function PaymentPage() {
 
         {contacts.length > 0 && (
           <div style={{ marginTop: 10 }}>
-            <span style={{ fontSize: 11, color: '#94a3b8', textTransform: 'uppercase', fontWeight: 700 }}>
+            <span style={{ fontSize: 11, color: '#5f6368', textTransform: 'uppercase', fontWeight: 800 }}>
               Quick Contacts:
             </span>
             <div className="quick-pick">
@@ -88,7 +85,7 @@ export default function PaymentPage() {
                   key={c.id}
                   onClick={() => setReceiverVpa(c.vpa)}
                 >
-                  👤 {c.nickname || c.vpa}
+                  {c.nickname || c.vpa}
                 </button>
               ))}
             </div>
@@ -118,34 +115,34 @@ export default function PaymentPage() {
           ))}
         </div>
 
-        {error && <div className="error-banner">❌ {error}</div>}
+        {error && <div className="error-banner">{error}</div>}
 
         {result && (
-          <div className={isSuccess ? 'success-banner' : 'error-banner'} style={{ marginTop: 16 }}>
+          <div className={isSuccess ? 'success-banner' : 'error-banner'} style={{ marginTop: 18 }}>
             {isSuccess ? (
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <span style={{ fontSize: 22 }}>✅</span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                <div style={{ width: 8, height: 8, borderRadius: '50%', backgroundColor: 'var(--gpay-green)' }}></div>
                 <div>
-                  <div style={{ fontWeight: 700 }}>Payment Successful!</div>
-                  <div style={{ fontSize: 12, opacity: 0.9 }}>
-                    Txn ID: {result.id} • Settled instantly
+                  <div style={{ fontWeight: 800, color: 'var(--gpay-green-dark)' }}>Payment Successful</div>
+                  <div style={{ fontSize: 12.5, opacity: 0.9 }}>
+                    Transaction ID: {result.id} • Settled
                   </div>
                 </div>
               </div>
             ) : (
-              <div>⚠️ Transaction {result.status}: {result.failureReason || 'Declined'}</div>
+              <div>Transaction {result.status}: {result.failureReason || 'Declined'}</div>
             )}
           </div>
         )}
 
         <button type="submit" disabled={loading}>
-          {loading ? '⚡ Processing Transaction...' : 'Pay Now'}
+          {loading ? 'Processing Transaction...' : 'Pay Now'}
         </button>
       </form>
 
       <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 12 }}>
         <button className="link-button" onClick={handleExport}>
-          📥 Download Transaction History (CSV)
+          Download Statement (CSV)
         </button>
       </div>
     </div>

@@ -43,11 +43,8 @@ export default function ContactsPage() {
       </div>
 
       <form className="card" onSubmit={handleAdd}>
-        <h2>
-          <span>➕</span>
-          <span>Add New Contact</span>
-        </h2>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
+        <h2>Add New Contact</h2>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 14 }}>
           <div>
             <label>UPI ID (VPA)</label>
             <input
@@ -69,7 +66,7 @@ export default function ContactsPage() {
           </div>
         </div>
 
-        {error && <div className="error-banner">❌ {error}</div>}
+        {error && <div className="error-banner">{error}</div>}
 
         <button type="submit" disabled={submitting}>
           {submitting ? 'Adding...' : 'Save Contact'}
@@ -77,16 +74,13 @@ export default function ContactsPage() {
       </form>
 
       <div className="card">
-        <h2>
-          <span>👥</span>
-          <span>Saved Contacts ({contacts.length})</span>
-        </h2>
+        <h2>Saved Contacts ({contacts.length})</h2>
         {contacts.length === 0 ? (
-          <p style={{ color: '#64748b', fontSize: 13, padding: '12px 0' }}>
-            No saved contacts yet. Add your frequently used UPI addresses above for rapid payments!
+          <p style={{ color: '#5f6368', fontSize: 13.5, padding: '12px 0' }}>
+            No saved contacts yet. Add your frequently used UPI addresses above for rapid payments.
           </p>
         ) : (
-          <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 8, marginTop: 12 }}>
+          <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 10, marginTop: 14 }}>
             {contacts.map((c) => {
               const initial = (c.nickname || c.vpa || '?').charAt(0).toUpperCase();
               return (
@@ -96,29 +90,30 @@ export default function ContactsPage() {
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
-                    padding: '12px 14px',
-                    background: 'rgba(15, 23, 42, 0.5)',
-                    borderRadius: 10,
-                    border: '1px solid var(--border-subtle)',
+                    padding: '14px 18px',
+                    background: '#ffffff',
+                    borderRadius: 14,
+                    border: '1px solid var(--border-light)',
+                    boxShadow: '0 1px 3px rgba(60, 64, 67, 0.04)',
                   }}
                 >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                    <div className="user-avatar" style={{ width: 34, height: 34, fontSize: 14 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                    <div className="user-avatar" style={{ width: 36, height: 36, fontSize: 14 }}>
                       {initial}
                     </div>
                     <div>
-                      <div style={{ fontWeight: 700, color: '#f8fafc' }}>
+                      <div style={{ fontWeight: 800, color: '#202124', fontSize: 15 }}>
                         {c.nickname || c.vpa}
                       </div>
                       {c.nickname && (
-                        <div style={{ fontSize: 12, color: '#94a3b8' }}>{c.vpa}</div>
+                        <div style={{ fontSize: 12.5, color: '#5f6368', fontWeight: 500 }}>{c.vpa}</div>
                       )}
                     </div>
                   </div>
                   <button
                     type="button"
                     className="danger"
-                    style={{ margin: 0, padding: '6px 12px', fontSize: 12 }}
+                    style={{ margin: 0, padding: '7px 14px', fontSize: 12.5 }}
                     onClick={() => handleRemove(c.id)}
                   >
                     Remove

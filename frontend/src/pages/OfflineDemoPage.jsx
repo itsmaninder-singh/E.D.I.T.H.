@@ -228,7 +228,14 @@ export default function OfflineDemoPage() {
             className="mesh-node backend-node"
             style={{ left: BACKEND_POS.x - 45, top: BACKEND_POS.y - 30 }}
           >
-            <div className="mesh-node-icon">🖥️</div>
+            <div className="mesh-node-icon" style={{ display: 'flex', justifyContent: 'center' }}>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect>
+                <rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect>
+                <line x1="6" y1="6" x2="6.01" y2="6"></line>
+                <line x1="6" y1="18" x2="6.01" y2="18"></line>
+              </svg>
+            </div>
             <div className="mesh-node-label">Backend</div>
             <div className="outcome-badge-stack">
               {outcomeBadges.map((b) => (
@@ -248,7 +255,12 @@ export default function OfflineDemoPage() {
                 {activePulses.map((p, idx) => (
                   <div key={idx} className={`pulse-ring ${p.kind === 'inject' ? 'pulse-inject' : 'pulse-receive'}`} />
                 ))}
-                <div className="mesh-node-icon">{d.hasInternet ? '📶' : '📴'}</div>
+                <div className="mesh-node-icon" style={{ display: 'flex', justifyContent: 'center' }}>
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={d.hasInternet ? 'var(--gpay-green)' : '#5f6368'} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+                    <line x1="12" y1="18" x2="12.01" y2="18"></line>
+                  </svg>
+                </div>
                 <div className="mesh-node-label">{d.deviceId.replace('phone-', '')}</div>
                 {d.packetCount > 0 && <div className="packet-count-badge">{d.packetCount}</div>}
               </div>

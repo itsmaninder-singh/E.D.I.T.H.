@@ -36,8 +36,8 @@ export default function DashboardPage() {
   if (loading) {
     return (
       <div className="page-container" style={{ textAlign: 'center', paddingTop: 80 }}>
-        <div style={{ fontSize: 32, animation: 'pulseDot 1s infinite' }}>⚡</div>
-        <p style={{ color: '#94a3b8', marginTop: 12 }}>Syncing encrypted wallet...</p>
+        <div className="ws-dot" style={{ width: 24, height: 24, margin: '0 auto', backgroundColor: 'var(--gpay-blue)' }}></div>
+        <p style={{ color: '#5f6368', marginTop: 14, fontWeight: 600 }}>Loading wallet data...</p>
       </div>
     );
   }
@@ -45,7 +45,7 @@ export default function DashboardPage() {
   if (!wallet) {
     return (
       <div className="page-container">
-        <div className="card error-banner">Could not load wallet. Is the backend server running?</div>
+        <div className="card error-banner">Unable to load wallet. Please ensure the backend server is reachable.</div>
       </div>
     );
   }
@@ -61,16 +61,21 @@ export default function DashboardPage() {
         <p>Real-time balance, offline safety quota & live mesh activity</p>
       </div>
 
-      {/* Holographic Fintech Card */}
+      {/* Google Pay Blue Hero Card */}
       <div className={`balance-card ${flash ? 'flash' : ''} ${wallet.status === 'FROZEN' ? 'frozen' : ''}`}>
         <div className="balance-top-row">
           <div className="balance-label">Total Available Balance</div>
           <div className="balance-chip-icon">
-            <svg width="34" height="26" viewBox="0 0 34 26" fill="none">
-              <rect width="34" height="26" rx="4" fill="#fbbf24" fillOpacity="0.25" stroke="#fbbf24" strokeWidth="1.2"/>
-              <path d="M0 13H34M11 0V26M23 0V26" stroke="#fbbf24" strokeOpacity="0.6"/>
+            <svg width="32" height="24" viewBox="0 0 34 26" fill="none">
+              <rect width="34" height="26" rx="4" fill="#ffffff" fillOpacity="0.25" stroke="#ffffff" strokeWidth="1.2"/>
+              <path d="M0 13H34M11 0V26M23 0V26" stroke="#ffffff" strokeOpacity="0.6"/>
             </svg>
-            <span style={{ fontSize: 18, color: '#94a3b8' }}>📶</span>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M5 12.55a11 11 0 0 1 14.08 0"></path>
+              <path d="M1.42 9a16 16 0 0 1 21.16 0"></path>
+              <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+              <line x1="12" y1="20" x2="12.01" y2="20"></line>
+            </svg>
           </div>
         </div>
 
@@ -79,8 +84,8 @@ export default function DashboardPage() {
         <div className="balance-meta-grid">
           <div className="meta-item">
             <span className="meta-label">Account Status</span>
-            <span className="meta-val" style={{ color: wallet.status === 'ACTIVE' ? '#34d399' : '#f87171' }}>
-              ● {wallet.status}
+            <span className="meta-val" style={{ color: wallet.status === 'ACTIVE' ? '#ffffff' : '#fca5a5' }}>
+              {wallet.status}
             </span>
           </div>
           <div className="meta-item">
@@ -96,7 +101,7 @@ export default function DashboardPage() {
         {/* Offline Safety Quota Bar */}
         <div className="quota-bar-wrap">
           <div className="quota-bar-header">
-            <span>🛡️ Offline Quota (UPI Lite X Escrow)</span>
+            <span>Offline Safety Quota (UPI Lite X)</span>
             <span>₹{quotaSpent.toFixed(2)} / ₹{quotaTotal.toFixed(2)} spent</span>
           </div>
           <div className="quota-track">
@@ -113,28 +118,51 @@ export default function DashboardPage() {
       {/* Quick Action Grid */}
       <div className="action-grid">
         <Link to="/pay" className="action-card">
-          <div className="action-icon">💸</div>
+          <div className="action-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <line x1="22" y1="2" x2="11" y2="13"></line>
+              <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+            </svg>
+          </div>
           <div className="action-content">
             <h3>Send Money</h3>
             <p>Instant UPI settlement</p>
           </div>
         </Link>
         <Link to="/qr" className="action-card">
-          <div className="action-icon">📷</div>
+          <div className="action-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="3" y="3" width="7" height="7"></rect>
+              <rect x="14" y="3" width="7" height="7"></rect>
+              <rect x="14" y="14" width="7" height="7"></rect>
+              <rect x="3" y="14" width="7" height="7"></rect>
+            </svg>
+          </div>
           <div className="action-content">
             <h3>QR Pay & Scan</h3>
             <p>Offline QR scanner</p>
           </div>
         </Link>
         <Link to="/offline" className="action-card">
-          <div className="action-icon">📶</div>
+          <div className="action-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+            </svg>
+          </div>
           <div className="action-content">
             <h3>BLE Mesh Hub</h3>
             <p>Peer-to-peer gossip</p>
           </div>
         </Link>
         <Link to="/contacts" className="action-card">
-          <div className="action-icon">👥</div>
+          <div className="action-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+          </div>
           <div className="action-content">
             <h3>Contacts</h3>
             <p>Favorite recipients</p>
@@ -144,13 +172,10 @@ export default function DashboardPage() {
 
       {/* Live Event Stream */}
       <div className="card">
-        <h2>
-          <span>⚡</span>
-          <span>Live Wallet Stream</span>
-        </h2>
+        <h2>Live Activity Feed</h2>
         {liveEvents.length === 0 ? (
-          <p style={{ color: '#64748b', fontSize: 13, padding: '16px 0' }}>
-            No live events received yet. Try sending money or flushing an offline packet to see instant push updates!
+          <p style={{ color: '#5f6368', fontSize: 13.5, padding: '16px 0', fontWeight: 500 }}>
+            No live events received yet. Real-time notifications appear here as payments settle.
           </p>
         ) : (
           <ul className="event-list">
@@ -158,7 +183,20 @@ export default function DashboardPage() {
               <li key={e.id} className="event-item">
                 <div className="event-left">
                   <div className="event-icon-circle">
-                    {e.event === 'BALANCE_UPDATED' || e.event === 'PAYMENT_SETTLED' ? '💰' : '🔔'}
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      {e.event === 'BALANCE_UPDATED' || e.event === 'PAYMENT_SETTLED' ? (
+                        <>
+                          <line x1="12" y1="19" x2="12" y2="5"></line>
+                          <polyline points="5 12 12 5 19 12"></polyline>
+                        </>
+                      ) : (
+                        <>
+                          <circle cx="12" cy="12" r="10"></circle>
+                          <line x1="12" y1="8" x2="12" y2="12"></line>
+                          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                        </>
+                      )}
+                    </svg>
                   </div>
                   <div>
                     <div className="event-name">{e.event.replace(/_/g, ' ')}</div>

@@ -35,7 +35,7 @@ export default function QrPaymentPage() {
       const dataUrl = await QRCode.toDataURL(JSON.stringify(packet), {
         width: 260,
         margin: 1,
-        color: { dark: '#090d16', light: '#ffffff' }
+        color: { dark: '#1f1f1f', light: '#ffffff' }
       });
       setQrDataUrl(dataUrl);
     } catch (err) {
@@ -137,20 +137,20 @@ export default function QrPaymentPage() {
           className={activeTab === 'generate' ? 'active' : ''}
           onClick={() => setActiveTab('generate')}
         >
-          📤 Generate Encrypted QR
+          Generate Encrypted QR
         </button>
         <button
           className={activeTab === 'scan' ? 'active' : ''}
           onClick={() => setActiveTab('scan')}
         >
-          📷 Scan & Settle QR
+          Scan & Settle QR
         </button>
       </div>
 
       {activeTab === 'generate' ? (
         <form className="card" onSubmit={handleGenerate}>
           <h2>Generate Signed Offline QR</h2>
-          <p style={{ color: '#94a3b8', fontSize: 13, marginBottom: 16 }}>
+          <p style={{ color: '#5f6368', fontSize: 13.5, marginBottom: 16 }}>
             Creates a tamper-proof signed payload that can be scanned by a merchant device completely offline.
           </p>
 
@@ -163,10 +163,10 @@ export default function QrPaymentPage() {
           <label>Amount (₹)</label>
           <input type="number" step="0.01" min="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} required />
 
-          {genError && <div className="error-banner">❌ {genError}</div>}
+          {genError && <div className="error-banner">{genError}</div>}
 
           <button type="submit" disabled={genBusy}>
-            {genBusy ? '⚡ Encrypting & Signing...' : 'Generate Offline QR'}
+            {genBusy ? 'Encrypting & Signing...' : 'Generate Offline QR'}
           </button>
 
           {qrDataUrl && (
@@ -174,13 +174,13 @@ export default function QrPaymentPage() {
               <div className="qr-image-wrap">
                 <img src={qrDataUrl} alt="Offline UPI QR" className="qr-code-img" />
               </div>
-              <p style={{ color: '#34d399', fontSize: 13, fontWeight: 600 }}>
-                ✓ Offline Payload Encrypted (RSA-OAEP + AES-GCM + ECDSA)
+              <p style={{ color: 'var(--gpay-green-dark)', fontSize: 13, fontWeight: 700 }}>
+                Offline Payload Encrypted (RSA-OAEP + AES-GCM + ECDSA)
               </p>
               {packetPreview && (
-                <div style={{ background: '#090d16', padding: 12, borderRadius: 8, fontSize: 11, textAlign: 'left', marginTop: 12, border: '1px solid var(--border-subtle)' }}>
-                  <div style={{ color: '#818cf8', fontWeight: 700, marginBottom: 4 }}>CIPHERTEXT HASH:</div>
-                  <div style={{ color: '#cbd5e1', wordBreak: 'break-all', fontFamily: 'monospace' }}>
+                <div style={{ background: '#f8fafd', padding: 14, borderRadius: 12, fontSize: 11.5, textAlign: 'left', marginTop: 14, border: '1px solid var(--border-light)' }}>
+                  <div style={{ color: 'var(--gpay-blue)', fontWeight: 800, marginBottom: 4 }}>CIPHERTEXT HASH</div>
+                  <div style={{ color: '#202124', wordBreak: 'break-all', fontFamily: 'monospace' }}>
                     {packetPreview.ciphertext ? packetPreview.ciphertext.slice(0, 48) + '...' : 'Signed payload'}
                   </div>
                 </div>
@@ -191,7 +191,7 @@ export default function QrPaymentPage() {
       ) : (
         <div className="card">
           <h2>Scan / Ingest Offline QR</h2>
-          <p style={{ color: '#94a3b8', fontSize: 13, marginBottom: 16 }}>
+          <p style={{ color: '#5f6368', fontSize: 13.5, marginBottom: 16 }}>
             Scan an offline QR code with your camera or paste the JSON payload to ingest into the settlement engine.
           </p>
 
@@ -200,11 +200,11 @@ export default function QrPaymentPage() {
           <div style={{ display: 'flex', gap: 10, marginBottom: 16 }}>
             {!cameraActive ? (
               <button type="button" onClick={startCamera}>
-                📷 Open Camera Scanner
+                Open Camera Scanner
               </button>
             ) : (
               <button type="button" className="danger" onClick={stopCamera}>
-                ⏹ Stop Camera
+                Stop Camera
               </button>
             )}
           </div>
@@ -226,22 +226,19 @@ export default function QrPaymentPage() {
               onChange={(e) => setPastedJson(e.target.value)}
               placeholder='{"ciphertext": "...", "maxHops": 5, ...}'
             />
-            {scanError && <div className="error-banner">❌ {scanError}</div>}
+            {scanError && <div className="error-banner">{scanError}</div>}
             <button type="submit" disabled={scanBusy || !pastedJson.trim()}>
-              {scanBusy ? '⚡ Ingesting...' : 'Submit Raw Packet'}
+              {scanBusy ? 'Ingesting...' : 'Submit Raw Packet'}
             </button>
           </form>
 
           {scanResult && (
             <div className={`success-banner outcome-${scanResult.outcome}`} style={{ marginTop: 20 }}>
-              <div style={{ fontSize: 20 }}>
-                {scanResult.outcome === 'SETTLED' ? '✅' : '⚠️'}
-              </div>
               <div>
-                <div style={{ fontWeight: 700 }}>
+                <div style={{ fontWeight: 800 }}>
                   Ingest Outcome: {scanResult.outcome}
                 </div>
-                <div style={{ fontSize: 12 }}>
+                <div style={{ fontSize: 12.5, marginTop: 2 }}>
                   {scanResult.settledTransactionId
                     ? `Settled as Txn: ${scanResult.settledTransactionId}`
                     : scanResult.rejectionReason || 'Duplicate or invalid packet dropped'}
