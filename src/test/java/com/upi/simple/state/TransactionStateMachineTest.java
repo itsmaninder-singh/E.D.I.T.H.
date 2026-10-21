@@ -56,7 +56,6 @@ class TransactionStateMachineTest {
 
     @Test
     void testInvalidTransitionThrowsException() {
-        // Direct transition from CREATED to SUCCESS is prohibited
         assertThrows(IllegalStateTransitionException.class, () ->
                 stateMachine.transition(transaction, TransactionState.SUCCESS));
     }

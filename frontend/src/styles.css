@@ -1,9 +1,7 @@
-/* ==========================================================================
-   GOOGLE PAY PALETTE + APPLE TYPOGRAPHY (SF PRO) DESIGN SYSTEM
-   ========================================================================== */
+
 
 :root {
-  /* Google Pay Signature Palette */
+  
   --gpay-blue: #1a73e8;
   --gpay-blue-dark: #1557b0;
   --gpay-blue-light: #4285f4;
@@ -20,7 +18,7 @@
   --gpay-yellow: #f9ab00;
   --gpay-yellow-subtle: #fef7e0;
 
-  /* Surfaces & Backgrounds - Google Clean Material with Apple Glass depth */
+  
   --bg-page: #f8fafd;
   --bg-surface: #ffffff;
   --bg-surface-elevated: #ffffff;
@@ -28,13 +26,13 @@
   --border-light: #e0e5ed;
   --border-focus: #1a73e8;
 
-  /* Apple SF Typography Colors */
+  
   --text-primary: #1f1f1f;
   --text-secondary: #5f6368;
   --text-tertiary: #80868b;
   --text-on-blue: #ffffff;
 
-  /* Apple Rounded Radius & Shadows */
+  
   --radius-xs: 8px;
   --radius-sm: 12px;
   --radius-md: 18px;
@@ -54,7 +52,7 @@
 }
 
 body {
-  /* Apple SF Pro Typography */
+  
   font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   background-color: var(--bg-page);
   background-image: radial-gradient(at 0% 0%, rgba(232, 240, 254, 0.6) 0px, transparent 50%),
@@ -67,9 +65,7 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* ==========================================================================
-   NAVBAR (Apple Glass Blur + Google 4-Color Accents)
-   ========================================================================== */
+
 
 .navbar {
   position: sticky;
@@ -90,7 +86,7 @@ body {
   display: flex;
   align-items: center;
   gap: 10px;
-  font-weight: 800; /* Apple Heavy Weight */
+  font-weight: 800; 
   font-size: 20px;
   letter-spacing: -0.03em;
   color: #202124;
@@ -129,7 +125,7 @@ body {
   color: var(--text-secondary);
   text-decoration: none;
   font-size: 14px;
-  font-weight: 600; /* Apple Semi-Bold */
+  font-weight: 600; 
   letter-spacing: -0.01em;
   padding: 8px 16px;
   border-radius: var(--radius-pill);
@@ -144,7 +140,7 @@ body {
 .navbar-links a.active {
   color: var(--gpay-blue);
   background: var(--gpay-blue-subtle);
-  font-weight: 700; /* Apple Bold */
+  font-weight: 700; 
 }
 
 .navbar-user {
@@ -174,14 +170,14 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-weight: 800; /* Apple Extra Bold */
+  font-weight: 800; 
   font-size: 13px;
   box-shadow: 0 2px 6px rgba(26, 115, 232, 0.3);
 }
 
 .role-tag {
   font-size: 10px;
-  font-weight: 800; /* Apple Heavy */
+  font-weight: 800; 
   padding: 2px 7px;
   border-radius: var(--radius-pill);
   text-transform: uppercase;
@@ -207,7 +203,7 @@ body {
   border-radius: var(--radius-pill) !important;
   cursor: pointer;
   font-size: 13px !important;
-  font-weight: 700 !important; /* Apple Bold */
+  font-weight: 700 !important; 
   margin: 0 !important;
   box-shadow: none !important;
   transition: all 0.2s ease !important;
@@ -219,9 +215,7 @@ body {
   transform: translateY(-1px);
 }
 
-/* ==========================================================================
-   LAYOUT & CONTAINER
-   ========================================================================== */
+
 
 .page-container {
   max-width: 980px;
@@ -241,7 +235,7 @@ body {
 
 .page-header h1 {
   font-size: 32px;
-  font-weight: 800; /* Apple Bold Large Title */
+  font-weight: 800; 
   letter-spacing: -0.035em;
   color: #202124;
 }
@@ -253,9 +247,7 @@ body {
   margin-top: 4px;
 }
 
-/* ==========================================================================
-   CARDS & SURFACES (Apple Smooth Rounded Style)
-   ========================================================================== */
+
 
 .card {
   background: var(--bg-card);
@@ -274,7 +266,7 @@ body {
 
 .card h2 {
   font-size: 20px;
-  font-weight: 800; /* Apple Heavy */
+  font-weight: 800; 
   letter-spacing: -0.02em;
   margin-bottom: 14px;
   color: #202124;
@@ -285,15 +277,13 @@ body {
 
 .card h3 {
   font-size: 15px;
-  font-weight: 700; /* Apple Bold */
+  font-weight: 700; 
   letter-spacing: -0.01em;
   margin: 18px 0 10px;
   color: var(--text-secondary);
 }
 
-/* ==========================================================================
-   GOOGLE PAY BLUE HERO CARD (Apple Curved Geometry + SF Tabular Numbers)
-   ========================================================================== */
+
 
 .balance-card {
   position: relative;
@@ -345,7 +335,7 @@ body {
 
 .balance-label {
   font-size: 13px;
-  font-weight: 700; /* Apple Bold */
+  font-weight: 700; 
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: rgba(255, 255, 255, 0.85);
@@ -359,9 +349,9 @@ body {
 }
 
 .balance-amount {
-  /* Apple Giant SF Pro Tabular Numbers */
+  
   font-size: 50px;
-  font-weight: 900; /* Apple Black / Extra Bold */
+  font-weight: 900; 
   letter-spacing: -0.04em;
   font-variant-numeric: tabular-nums;
   color: #ffffff;
@@ -384,7 +374,7 @@ body {
 
 .meta-item .meta-label {
   font-size: 11.5px;
-  font-weight: 600; /* Apple Semi-Bold */
+  font-weight: 600; 
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: rgba(255, 255, 255, 0.75);
@@ -392,7 +382,7 @@ body {
 
 .meta-item .meta-val {
   font-size: 17px;
-  font-weight: 800; /* Apple Bold */
+  font-weight: 800; 
   letter-spacing: -0.02em;
   color: #ffffff;
   margin-top: 2px;
@@ -408,7 +398,7 @@ body {
   display: flex;
   justify-content: space-between;
   font-size: 12.5px;
-  font-weight: 700; /* Apple Bold */
+  font-weight: 700; 
   color: rgba(255, 255, 255, 0.9);
   margin-bottom: 8px;
 }
@@ -436,7 +426,7 @@ body {
   align-items: center;
   gap: 7px;
   font-size: 12px;
-  font-weight: 800; /* Apple Bold */
+  font-weight: 800; 
   letter-spacing: 0.02em;
   padding: 5px 12px;
   border-radius: var(--radius-pill);
@@ -457,7 +447,7 @@ body {
 }
 
 .ws-indicator.live .ws-dot {
-  background: #34a853; /* Google Green */
+  background: #34a853; 
   box-shadow: 0 0 10px #34a853;
   animation: pulseDotGpay 1.5s ease-in-out infinite;
 }
@@ -468,9 +458,7 @@ body {
   100% { transform: scale(0.9); opacity: 0.8; }
 }
 
-/* ==========================================================================
-   QUICK ACTION BUTTONS GRID (Google Pay Style Circles & Cards)
-   ========================================================================== */
+
 
 .action-grid {
   display: grid;
@@ -524,7 +512,7 @@ body {
 
 .action-content h3 {
   font-size: 15px;
-  font-weight: 800; /* Apple Bold */
+  font-weight: 800; 
   letter-spacing: -0.015em;
   margin: 0;
   color: #202124;
@@ -537,15 +525,13 @@ body {
   margin-top: 2px;
 }
 
-/* ==========================================================================
-   INPUTS, FORMS & BUTTONS (Google Pay Rounded Material)
-   ========================================================================== */
+
 
 label {
   display: block;
   margin: 16px 0 6px;
   font-size: 12px;
-  font-weight: 800; /* Apple Bold Label */
+  font-weight: 800; 
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--text-secondary);
@@ -584,10 +570,10 @@ button {
   color: #ffffff;
   border: none;
   padding: 13px 24px;
-  border-radius: var(--radius-pill); /* Google Pay Signature Pill */
+  border-radius: var(--radius-pill); 
   cursor: pointer;
   font-size: 14.5px;
-  font-weight: 700; /* Apple Bold */
+  font-weight: 700; 
   letter-spacing: -0.01em;
   margin-top: 18px;
   box-shadow: 0 2px 6px rgba(26, 115, 232, 0.25);
@@ -638,7 +624,7 @@ button.link-button {
   padding: 0;
   box-shadow: none;
   font-size: 14px;
-  font-weight: 700; /* Apple Bold */
+  font-weight: 700; 
   text-decoration: underline;
   cursor: pointer;
 }
@@ -648,9 +634,7 @@ button.link-button:hover {
   transform: none;
 }
 
-/* ==========================================================================
-   AMOUNT CHIPS & QUICK PICKS (Google Pay Pills)
-   ========================================================================== */
+
 
 .amount-chips {
   display: flex;
@@ -662,7 +646,7 @@ button.link-button:hover {
 .amount-chip {
   padding: 8px 16px;
   font-size: 14px;
-  font-weight: 700; /* Apple Bold */
+  font-weight: 700; 
   background: var(--gpay-blue-subtle);
   border: 1px solid rgba(26, 115, 232, 0.25);
   border-radius: var(--radius-pill);
@@ -689,7 +673,7 @@ button.link-button:hover {
   margin-top: 0;
   padding: 7px 14px;
   font-size: 13px;
-  font-weight: 700; /* Apple Bold */
+  font-weight: 700; 
   background: #f1f3f4;
   color: var(--text-primary);
   border: 1px solid var(--border-light);
@@ -704,9 +688,7 @@ button.link-button:hover {
   transform: translateY(-1px);
 }
 
-/* ==========================================================================
-   AUTH PAGE & QUICK PERSONA SELECTOR (Google Material Card)
-   ========================================================================== */
+
 
 .auth-page {
   display: flex;
@@ -736,7 +718,7 @@ button.link-button:hover {
 .auth-card h1 {
   text-align: center;
   font-size: 28px;
-  font-weight: 900; /* Apple Black */
+  font-weight: 900; 
   letter-spacing: -0.03em;
   color: #202124;
 }
@@ -753,7 +735,7 @@ button.link-button:hover {
   width: 100%;
   padding: 14px;
   font-size: 15.5px;
-  font-weight: 800; /* Apple Bold */
+  font-weight: 800; 
   margin-top: 22px;
 }
 
@@ -768,7 +750,7 @@ button.link-button:hover {
 .switch-link a {
   color: var(--gpay-blue);
   text-decoration: none;
-  font-weight: 700; /* Apple Bold */
+  font-weight: 700; 
 }
 
 .persona-selector {
@@ -779,7 +761,7 @@ button.link-button:hover {
 
 .persona-title {
   font-size: 11px;
-  font-weight: 800; /* Apple Heavy */
+  font-weight: 800; 
   text-transform: uppercase;
   color: var(--text-tertiary);
   text-align: center;
@@ -818,15 +800,13 @@ button.link-button:hover {
   border-color: var(--gpay-blue);
 }
 
-/* ==========================================================================
-   ALERTS & BANNERS (Google Tinted Alert Boxes)
-   ========================================================================== */
+
 
 .error-banner, .success-banner, .info-banner {
   padding: 14px 16px;
   border-radius: var(--radius-sm);
   font-size: 14px;
-  font-weight: 600; /* Apple Semi-Bold */
+  font-weight: 600; 
   margin-top: 16px;
   display: flex;
   align-items: center;
@@ -857,9 +837,7 @@ button.link-button:hover {
   border: 1px solid rgba(26, 115, 232, 0.25);
 }
 
-/* ==========================================================================
-   EVENT LIST & LIVE FEED (Apple Style Clean Grouped List)
-   ========================================================================== */
+
 
 .event-list {
   list-style: none;
@@ -898,7 +876,7 @@ button.link-button:hover {
 }
 
 .event-name {
-  font-weight: 800; /* Apple Heavy */
+  font-weight: 800; 
   color: #202124;
 }
 
@@ -909,15 +887,13 @@ button.link-button:hover {
 }
 
 .event-balance-tag {
-  font-weight: 800; /* Apple Bold */
+  font-weight: 800; 
   font-variant-numeric: tabular-nums;
   color: var(--gpay-green-dark);
   font-size: 15px;
 }
 
-/* ==========================================================================
-   QR SCANNER & CAMERA (Google Lens / Apple Camera Clean Style)
-   ========================================================================== */
+
 
 .scanner-frame {
   position: relative;
@@ -978,9 +954,7 @@ button.link-button:hover {
   display: block;
 }
 
-/* ==========================================================================
-   MESH TOPOLOGY CANVAS
-   ========================================================================== */
+
 
 .mesh-canvas {
   position: relative;
@@ -1051,7 +1025,7 @@ button.link-button:hover {
 .mesh-node-icon { font-size: 24px; }
 .mesh-node-label {
   font-size: 11.5px;
-  font-weight: 800; /* Apple Bold */
+  font-weight: 800; 
   margin-top: 4px;
 }
 
@@ -1068,7 +1042,7 @@ button.link-button:hover {
   align-items: center;
   justify-content: center;
   font-size: 11.5px;
-  font-weight: 900; /* Apple Heavy */
+  font-weight: 900; 
   box-shadow: 0 2px 6px rgba(217, 48, 37, 0.4);
 }
 
@@ -1128,9 +1102,7 @@ button.link-button:hover {
 .bridge-dot { background: var(--gpay-green); }
 .offline-dot { background: #dadce0; }
 
-/* ==========================================================================
-   TABS & DATA DISPLAY
-   ========================================================================== */
+
 
 .tab-bar {
   display: flex;
@@ -1150,7 +1122,7 @@ button.link-button:hover {
   margin-top: 0;
   box-shadow: none;
   font-size: 14px;
-  font-weight: 700; /* Apple Bold */
+  font-weight: 700; 
 }
 
 .tab-bar button:hover {
@@ -1179,7 +1151,7 @@ button.link-button:hover {
 
 .data-table th {
   color: var(--text-secondary);
-  font-weight: 800; /* Apple Bold */
+  font-weight: 800; 
   font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -1204,12 +1176,12 @@ button.link-button:hover {
   font-size: 12px;
   color: var(--text-secondary);
   text-transform: uppercase;
-  font-weight: 700; /* Apple Bold */
+  font-weight: 700; 
 }
 
 .stat-card .stat-value {
   font-size: 26px;
-  font-weight: 900; /* Apple Heavy */
+  font-weight: 900; 
   font-variant-numeric: tabular-nums;
   color: #202124;
   margin-top: 4px;

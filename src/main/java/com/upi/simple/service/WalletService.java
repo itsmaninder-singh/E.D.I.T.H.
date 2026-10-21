@@ -6,6 +6,7 @@ import com.upi.simple.repository.WalletRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.UUID;
 
 @Service
@@ -39,6 +40,19 @@ public class WalletService {
         wallet.unfreeze();
         Wallet saved = walletRepository.save(wallet);
         notificationService.notifyWalletFrozen(saved.getId().toString(), false);
+        return saved;
+    }
+
+    @Transactional
+    public Wallet replenishOfflineQuota(UUID userId, BigDecimal amount) {
+        Wallet wallet = getByUserId(userId);
+        if (amount != null && amount.signum() > 0) {
+            wallet.replenishOfflineQuota(amount);
+        } else {
+            wallet.resetOfflineSpent();
+        }
+        Wallet saved = walletRepository.save(wallet);
+        notificationService.notifyBalanceUpdated(saved);
         return saved;
     }
 }

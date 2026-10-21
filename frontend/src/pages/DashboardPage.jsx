@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { getMyWallet } from '../api/wallet';
+import { getMyWallet, replenishQuota } from '../api/wallet';
 import { useWalletSocket } from '../hooks/useWalletSocket';
 
 export default function DashboardPage() {
@@ -8,6 +8,21 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [liveEvents, setLiveEvents] = useState([]);
   const [flash, setFlash] = useState(false);
+  const [replenishing, setReplenishing] = useState(false);
+
+  async function handleReplenishQuota() {
+    setReplenishing(true);
+    try {
+      const updated = await replenishQuota();
+      setWallet(updated);
+      setFlash(true);
+      setTimeout(() => setFlash(false), 800);
+    } catch (err) {
+      alert('Could not refill offline quota: ' + (err.response?.data?.message || err.message));
+    } finally {
+      setReplenishing(false);
+    }
+  }
 
   useEffect(() => {
     getMyWallet()
@@ -61,7 +76,6 @@ export default function DashboardPage() {
         <p>Real-time balance, offline safety quota & live mesh activity</p>
       </div>
 
-      {/* Google Pay Blue Hero Card */}
       <div className={`balance-card ${flash ? 'flash' : ''} ${wallet.status === 'FROZEN' ? 'frozen' : ''}`}>
         <div className="balance-top-row">
           <div className="balance-label">Total Available Balance</div>
@@ -98,11 +112,31 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* Offline Safety Quota Bar */}
         <div className="quota-bar-wrap">
           <div className="quota-bar-header">
             <span>Offline Safety Quota (UPI Lite X)</span>
-            <span>₹{quotaSpent.toFixed(2)} / ₹{quotaTotal.toFixed(2)} spent</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <span>₹{quotaSpent.toFixed(2)} / ₹{quotaTotal.toFixed(2)} spent</span>
+              {quotaSpent > 0 && (
+                <button
+                  type="button"
+                  onClick={handleReplenishQuota}
+                  disabled={replenishing}
+                  style={{
+                    margin: 0,
+                    padding: '3px 10px',
+                    fontSize: 11,
+                    background: 'rgba(255, 255, 255, 0.25)',
+                    color: '#ffffff',
+                    border: '1px solid rgba(255, 255, 255, 0.4)',
+                    boxShadow: 'none',
+                    fontWeight: 700
+                  }}
+                >
+                  {replenishing ? 'Syncing...' : 'Sync & Refill'}
+                </button>
+              )}
+            </div>
           </div>
           <div className="quota-track">
             <div className="quota-fill" style={{ width: `${100 - quotaPercent}%` }}></div>
@@ -115,7 +149,6 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* Quick Action Grid */}
       <div className="action-grid">
         <Link to="/pay" className="action-card">
           <div className="action-icon">
@@ -170,7 +203,6 @@ export default function DashboardPage() {
         </Link>
       </div>
 
-      {/* Live Event Stream */}
       <div className="card">
         <h2>Live Activity Feed</h2>
         {liveEvents.length === 0 ? (

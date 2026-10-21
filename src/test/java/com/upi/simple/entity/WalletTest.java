@@ -46,7 +46,6 @@ class WalletTest {
 
     @Test
     void testDebitLimitExceededThrows() {
-        // Daily limit is 500, balance is 1000
         assertThrows(LimitExceededException.class, () ->
                 wallet.debit(new BigDecimal("600.00")));
     }
@@ -91,11 +90,24 @@ class WalletTest {
         wallet.consumeOfflineQuota(new BigDecimal("200.00"));
         assertEquals(new BigDecimal("300.00"), wallet.getOfflineSpent());
 
-        // Further offline spend exceeds quota
         assertThrows(LimitExceededException.class, () ->
                 wallet.consumeOfflineQuota(new BigDecimal("50.00")));
 
         wallet.resetOfflineSpent();
+        assertEquals(BigDecimal.ZERO, wallet.getOfflineSpent());
+    }
+
+    @Test
+    void testOfflineQuotaRollbackAndReplenish() {
+        wallet.setOfflineQuota(new BigDecimal("500.00"));
+        wallet.consumeOfflineQuota(new BigDecimal("200.00"));
+        assertEquals(new BigDecimal("200.00"), wallet.getOfflineSpent());
+
+        wallet.rollbackOfflineQuota(new BigDecimal("100.00"));
+        assertEquals(new BigDecimal("100.00"), wallet.getOfflineSpent());
+
+        wallet.replenishOfflineQuota(new BigDecimal("300.00"));
+        assertEquals(new BigDecimal("800.00"), wallet.getOfflineQuota());
         assertEquals(BigDecimal.ZERO, wallet.getOfflineSpent());
     }
 }

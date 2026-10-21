@@ -86,9 +86,6 @@ class FraudDetectionServiceTest {
         when(transactionRepository.countBySenderWalletIdAndStatusAndCreatedAtAfter(
                 eq(walletId), eq(TransactionState.FAILED), any(Instant.class))).thenReturn(4L);
 
-        // 80% of 2000 is 1600. Here amount is 1800, which triggers LARGE_AMOUNT (30 score)
-        // Failed attempts triggers TOO_MANY_FAILED_ATTEMPTS (40 score)
-        // Total score = 70 >= 50 -> blocked!
         FraudDetectionService.RiskAssessment assessment = fraudDetectionService.evaluate(
                 walletId, new BigDecimal("1800.00"), new BigDecimal("2000.00"));
 

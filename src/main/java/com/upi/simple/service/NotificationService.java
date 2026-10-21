@@ -39,6 +39,10 @@ public class NotificationService {
                 Map.of("event", frozen ? "WALLET_FROZEN" : "WALLET_UNFROZEN", "walletId", walletId));
     }
 
+    public void notifyBalanceUpdated(Wallet wallet) {
+        pushBalanceUpdate(wallet.getId().toString(), wallet.getBalance(), "UPDATE", "REPLENISH");
+    }
+
     private void pushBalanceUpdate(String walletId, BigDecimal newBalance, String direction, String transactionId) {
         messagingTemplate.convertAndSend("/topic/wallet/" + walletId, Map.of(
                 "event", "BALANCE_UPDATED",

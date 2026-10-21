@@ -70,6 +70,12 @@ public class ReconciliationService {
                     "expected=" + expected + " actual=" + wallet.getBalance());
             return true;
         }
+
+        if (wallet.getOfflineSpent() != null && wallet.getOfflineSpent().signum() > 0) {
+            wallet.resetOfflineSpent();
+            walletRepository.save(wallet);
+            log.info("Reconciliation refreshed offline spent quota for wallet {}", wallet.getId());
+        }
         return false;
     }
 }

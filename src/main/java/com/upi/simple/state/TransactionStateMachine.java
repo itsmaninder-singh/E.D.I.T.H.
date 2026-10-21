@@ -26,7 +26,6 @@ public class TransactionStateMachine {
         ALLOWED_TRANSITIONS.put(VERIFIED, EnumSet.of(SETTLING));
         ALLOWED_TRANSITIONS.put(SETTLING, EnumSet.of(SUCCESS, FAILED));
         ALLOWED_TRANSITIONS.put(SUCCESS, EnumSet.of(REVERSED));
-        // FAILED, REVERSED, EXPIRED are terminal — no outgoing transitions.
     }
 
     private static final Set<TransactionState> TERMINAL_STATES = EnumSet.of(SUCCESS, FAILED, REVERSED, EXPIRED);

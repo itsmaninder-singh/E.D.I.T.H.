@@ -18,7 +18,6 @@ export function useWalletSocket(walletId, onMessage) {
           try {
             onMessage(JSON.parse(message.body));
           } catch {
-            // ignore malformed frames
           }
         });
       },

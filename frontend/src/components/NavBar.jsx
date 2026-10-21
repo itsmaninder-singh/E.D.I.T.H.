@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
@@ -5,6 +6,18 @@ export default function NavBar() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const [isOnline, setIsOnline] = useState(navigator.onLine);
+
+  useEffect(() => {
+    function handleOnline() { setIsOnline(true); }
+    function handleOffline() { setIsOnline(false); }
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, []);
 
   function handleLogout() {
     logout();
@@ -57,6 +70,17 @@ export default function NavBar() {
       </div>
 
       <div className="navbar-user">
+        <span
+          className="role-tag"
+          style={{
+            background: isOnline ? 'var(--gpay-green-subtle)' : 'var(--gpay-yellow-subtle)',
+            color: isOnline ? 'var(--gpay-green-dark)' : '#b06000',
+            fontWeight: 800,
+            fontSize: 11
+          }}
+        >
+          {isOnline ? 'Online' : 'Air-Gapped'}
+        </span>
         <div className="user-badge">
           <div className="user-avatar">{initial}</div>
           <span>{user.email}</span>

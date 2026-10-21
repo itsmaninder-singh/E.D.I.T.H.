@@ -51,7 +51,7 @@ class HybridCryptoServiceTest {
 
         assertNotNull(hash1);
         assertEquals(hash1, hash2);
-        assertEquals(64, hash1.length()); // SHA-256 hex string is 64 chars
+        assertEquals(64, hash1.length());
     }
 
     @Test

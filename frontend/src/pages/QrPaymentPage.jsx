@@ -4,7 +4,7 @@ import jsQR from 'jsqr';
 import { buildOfflinePacket, ingestOfflinePacket } from '../api/offline';
 
 export default function QrPaymentPage() {
-  const [activeTab, setActiveTab] = useState('generate'); // 'generate' | 'scan'
+  const [activeTab, setActiveTab] = useState('generate');
   const [senderVpa, setSenderVpa] = useState('alice@demo');
   const [receiverVpa, setReceiverVpa] = useState('bob@demo');
   const [amount, setAmount] = useState('50');
@@ -115,7 +115,6 @@ export default function QrPaymentPage() {
         submitPacket(packet);
         return;
       } catch {
-        // keep scanning
       }
     }
     scanLoopRef.current = requestAnimationFrame(scanLoop);

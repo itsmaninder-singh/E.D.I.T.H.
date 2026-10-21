@@ -86,7 +86,6 @@ export default function OfflineDemoPage() {
 
   useEffect(() => {
     refreshState();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   async function handleInject(e) {

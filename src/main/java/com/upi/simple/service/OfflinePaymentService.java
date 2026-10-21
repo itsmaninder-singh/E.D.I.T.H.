@@ -141,6 +141,8 @@ public class OfflinePaymentService {
             transactionRepository.saveAndFlush(transaction);
         } catch (DataIntegrityViolationException e) {
             log.info("DUPLICATE packet {} — lost the race to a concurrent bridge upload", shortHash(packetHash));
+            senderWallet.rollbackOfflineQuota(payload.getAmount());
+            walletRepository.save(senderWallet);
             return OfflineIngestResult.duplicate(packetHash);
         }
 
@@ -150,6 +152,8 @@ public class OfflinePaymentService {
             return OfflineIngestResult.settled(packetHash, settled.getId().toString());
         } catch (AppException ex) {
             log.warn("Offline packet {} rejected: {}", shortHash(packetHash), ex.getMessage());
+            senderWallet.rollbackOfflineQuota(payload.getAmount());
+            walletRepository.save(senderWallet);
             return OfflineIngestResult.rejected(packetHash, ex.getMessage());
         }
     }

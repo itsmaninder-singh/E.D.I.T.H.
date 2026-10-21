@@ -92,6 +92,24 @@ public class Wallet {
         this.offlineSpent = BigDecimal.ZERO;
     }
 
+    public void rollbackOfflineQuota(BigDecimal amount) {
+        if (amount != null && amount.signum() > 0) {
+            this.offlineSpent = offlineSpent.subtract(amount).max(BigDecimal.ZERO);
+        }
+    }
+
+    public void replenishOfflineQuota(BigDecimal amount) {
+        requireActive();
+        if (amount == null || amount.signum() <= 0) {
+            throw new IllegalArgumentException("Replenish amount must be positive");
+        }
+        if (balance.compareTo(amount) < 0) {
+            throw new InsufficientBalanceException(id.toString());
+        }
+        this.offlineQuota = offlineQuota.add(amount);
+        this.offlineSpent = BigDecimal.ZERO;
+    }
+
     public void freeze() { this.status = "FROZEN"; }
     public void unfreeze() { this.status = "ACTIVE"; }
 
