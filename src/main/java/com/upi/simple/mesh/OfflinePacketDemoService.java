@@ -41,13 +41,14 @@ public class OfflinePacketDemoService {
         long signedAt = Instant.now().toEpochMilli();
         String amountStr = amount.toPlainString();
 
-        String canonical = SignatureService.canonicalPayload(senderVpa, receiverVpa, amountStr, nonce, signedAt);
+        String recipientSeal = SignatureService.computeRecipientSeal(senderVpa, receiverVpa, amountStr, nonce, signedAt);
+        String canonical = SignatureService.canonicalPayload(senderVpa, receiverVpa, amountStr, nonce, signedAt, recipientSeal);
         String signature = SignatureService.sign(canonical, senderPrivateKey);
 
         OfflinePaymentPayload payload = new OfflinePaymentPayload(
-                senderVpa, receiverVpa, amount, nonce, signedAt, signature);
+                senderVpa, receiverVpa, amount, nonce, signedAt, signature, recipientSeal);
 
         String ciphertext = crypto.encrypt(payload);
-        return new MeshPacket(UUID.randomUUID().toString(), ttl, Instant.now().toEpochMilli(), ciphertext);
+        return new MeshPacket(UUID.randomUUID().toString(), ttl, Instant.now().toEpochMilli(), ciphertext, recipientSeal);
     }
 }

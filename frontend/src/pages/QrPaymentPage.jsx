@@ -178,9 +178,16 @@ export default function QrPaymentPage() {
               </p>
               {packetPreview && (
                 <div style={{ background: '#f8fafd', padding: 14, borderRadius: 12, fontSize: 11.5, textAlign: 'left', marginTop: 14, border: '1px solid var(--border-light)' }}>
-                  <div style={{ color: 'var(--gpay-blue)', fontWeight: 800, marginBottom: 4 }}>CIPHERTEXT HASH</div>
-                  <div style={{ color: '#202124', wordBreak: 'break-all', fontFamily: 'monospace' }}>
-                    {packetPreview.ciphertext ? packetPreview.ciphertext.slice(0, 48) + '...' : 'Signed payload'}
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+                    <div style={{ color: 'var(--gpay-blue)', fontWeight: 800 }}>DESTINATION COMMITMENT SEAL</div>
+                    <span style={{ background: '#e6f4ea', color: 'var(--gpay-green-dark)', padding: '2px 8px', borderRadius: 10, fontSize: 10.5, fontWeight: 800 }}>CBDC SEALED</span>
+                  </div>
+                  <div style={{ color: '#202124', wordBreak: 'break-all', fontFamily: 'monospace', marginBottom: 8 }}>
+                    {packetPreview.recipientSeal ? packetPreview.recipientSeal : 'Computed'}
+                  </div>
+                  <div style={{ fontSize: 11, color: '#5f6368', borderTop: '1px solid #e8eaed', paddingTop: 6, display: 'flex', justifyContent: 'space-between' }}>
+                    <span>Bound Target: <strong style={{ color: '#202124' }}>{receiverVpa}</strong></span>
+                    <span style={{ color: 'var(--gpay-green-dark)', fontWeight: 700 }}>Tamper-Proof Math</span>
                   </div>
                 </div>
               )}

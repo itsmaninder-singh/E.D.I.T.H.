@@ -96,11 +96,39 @@ public class OfflinePaymentService {
             return OfflineIngestResult.invalid(packetHash, "missing_signature");
         }
 
+        if (payload.getRecipientSeal() != null) {
+            String expectedSeal = SignatureService.computeRecipientSeal(
+                    payload.getSenderVpa(), payload.getReceiverVpa(),
+                    payload.getAmount().toPlainString(), payload.getNonce(), payload.getSignedAt());
+            if (!expectedSeal.equalsIgnoreCase(payload.getRecipientSeal())) {
+                log.warn("Destination commitment seal mismatch for packet {}: expected {} but got {}",
+                        shortHash(packetHash), expectedSeal, payload.getRecipientSeal());
+                return OfflineIngestResult.invalid(packetHash, "destination_seal_mismatch");
+            }
+        }
+
+        if (packet.getRecipientSeal() != null && payload.getRecipientSeal() != null) {
+            if (!packet.getRecipientSeal().equalsIgnoreCase(payload.getRecipientSeal())) {
+                log.warn("Outer packet seal mismatch for packet {}", shortHash(packetHash));
+                return OfflineIngestResult.invalid(packetHash, "outer_seal_mismatch");
+            }
+        }
+
         PublicKey senderPublicKey = EcKeyGenerator.decodePublicKey(signingKey.getPublicKey());
-        String canonical = SignatureService.canonicalPayload(
-                payload.getSenderVpa(), payload.getReceiverVpa(),
-                payload.getAmount().toPlainString(), payload.getNonce(), payload.getSignedAt());
-        boolean signatureValid = SignatureService.verify(canonical, payload.getSignature(), senderPublicKey);
+        boolean signatureValid = false;
+        if (payload.getRecipientSeal() != null) {
+            String canonicalWithSeal = SignatureService.canonicalPayload(
+                    payload.getSenderVpa(), payload.getReceiverVpa(),
+                    payload.getAmount().toPlainString(), payload.getNonce(), payload.getSignedAt(),
+                    payload.getRecipientSeal());
+            signatureValid = SignatureService.verify(canonicalWithSeal, payload.getSignature(), senderPublicKey);
+        }
+        if (!signatureValid) {
+            String canonical = SignatureService.canonicalPayload(
+                    payload.getSenderVpa(), payload.getReceiverVpa(),
+                    payload.getAmount().toPlainString(), payload.getNonce(), payload.getSignedAt());
+            signatureValid = SignatureService.verify(canonical, payload.getSignature(), senderPublicKey);
+        }
         if (!signatureValid) {
             log.warn("Signature verification FAILED for packet {} claiming to be from {}",
                     shortHash(packetHash), payload.getSenderVpa());

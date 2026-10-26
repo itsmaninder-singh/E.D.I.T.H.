@@ -39,7 +39,7 @@ public class OfflineController {
 
     @PostMapping("/packets")
     public ResponseEntity<OfflineIngestResponse> ingest(@Valid @RequestBody OfflinePacketRequest request) {
-        MeshPacket packet = new MeshPacket(request.packetId(), request.ttl(), request.createdAt(), request.ciphertext());
+        MeshPacket packet = new MeshPacket(request.packetId(), request.ttl(), request.createdAt(), request.ciphertext(), request.recipientSeal());
         OfflineIngestResult r = offlinePaymentService.ingest(packet);
         return ResponseEntity.ok(new OfflineIngestResponse(r.outcome, r.packetHash, r.reason, r.transactionId));
     }
@@ -53,6 +53,7 @@ public class OfflineController {
         return ResponseEntity.ok(Map.of(
                 "packetId", packet.getPacketId(),
                 "ciphertextPreview", packet.getCiphertext().substring(0, Math.min(64, packet.getCiphertext().length())) + "...",
+                "recipientSeal", packet.getRecipientSeal() == null ? "" : packet.getRecipientSeal(),
                 "ttl", packet.getTtl(), "injectedAt", startDevice));
     }
 
@@ -61,7 +62,7 @@ public class OfflineController {
         MeshPacket packet = demoService.createPacket(request.senderVpa(), request.receiverVpa(),
                 request.amount(), request.ttl() == null ? 5 : request.ttl());
         return ResponseEntity.ok(new OfflinePacketRequest(
-                packet.getPacketId(), packet.getTtl(), packet.getCreatedAt(), packet.getCiphertext()));
+                packet.getPacketId(), packet.getTtl(), packet.getCreatedAt(), packet.getCiphertext(), packet.getRecipientSeal()));
     }
 
     @GetMapping("/demo/mesh/state")

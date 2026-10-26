@@ -93,7 +93,8 @@ export default function OfflineDemoPage() {
     setBusy(true);
     try {
       const res = await demoSendOffline(senderVpa, receiverVpa, Number(amount), 5, 'phone-alice');
-      addLog(`Packet ${res.packetId.slice(0, 8)}... encrypted and injected at ${res.injectedAt} (TTL ${res.ttl})`);
+      const sealInfo = res.recipientSeal ? ` [Seal: ${res.recipientSeal.slice(0, 8)}...]` : '';
+      addLog(`Packet ${res.packetId.slice(0, 8)}... with Recipient Seal${sealInfo} injected at ${res.injectedAt} (TTL ${res.ttl})`);
       const updated = await refreshState();
       const target = updated.find((d) => d.deviceId === res.injectedAt);
       if (target) pulseDevice(target.deviceId, 'inject');

@@ -1,6 +1,7 @@
 package com.upi.simple.crypto;
 
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.security.PrivateKey;
 import java.security.PublicKey;
 import java.security.Signature;
@@ -12,9 +13,35 @@ public final class SignatureService {
 
     private SignatureService() {}
 
+    public static String computeRecipientSeal(String senderVpa, String receiverVpa,
+                                              String amount, String nonce, long signedAt) {
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            String raw = "DESTINATION_SEAL:" + senderVpa + "->" + receiverVpa + ":" + amount + ":" + nonce + ":" + signedAt;
+            byte[] hash = digest.digest(raw.getBytes(StandardCharsets.UTF_8));
+            StringBuilder hexString = new StringBuilder();
+            for (byte b : hash) {
+                String hex = Integer.toHexString(0xff & b);
+                if (hex.length() == 1) {
+                    hexString.append('0');
+                }
+                hexString.append(hex);
+            }
+            return hexString.toString();
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to compute recipient seal", e);
+        }
+    }
+
     public static String canonicalPayload(String senderVpa, String receiverVpa,
                                           String amount, String nonce, long signedAt) {
         return senderVpa + '|' + receiverVpa + '|' + amount + '|' + nonce + '|' + signedAt;
+    }
+
+    public static String canonicalPayload(String senderVpa, String receiverVpa,
+                                          String amount, String nonce, long signedAt,
+                                          String recipientSeal) {
+        return senderVpa + '|' + receiverVpa + '|' + amount + '|' + nonce + '|' + signedAt + '|' + recipientSeal;
     }
 
     public static String sign(String canonicalPayload, PrivateKey privateKey) {
