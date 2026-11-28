@@ -40,3 +40,7 @@ frontend/dist/
 ### Persistent Keys ###
 keys/
 
+### Social & Promo Media ###
+linkedin_*.jpg
+linkedin_*.png
+
