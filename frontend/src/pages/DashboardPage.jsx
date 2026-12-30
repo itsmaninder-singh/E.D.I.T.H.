@@ -9,16 +9,19 @@ export default function DashboardPage() {
   const [liveEvents, setLiveEvents] = useState([]);
   const [flash, setFlash] = useState(false);
   const [replenishing, setReplenishing] = useState(false);
+  const [notice, setNotice] = useState(null);
 
   async function handleReplenishQuota() {
     setReplenishing(true);
+    setNotice(null);
     try {
       const updated = await replenishQuota();
       setWallet(updated);
       setFlash(true);
+      setNotice({ type: 'success', text: 'Offline safety quota synced and refilled.' });
       setTimeout(() => setFlash(false), 800);
     } catch (err) {
-      alert('Could not refill offline quota: ' + (err.response?.data?.message || err.message));
+      setNotice({ type: 'error', text: 'Could not refill offline quota: ' + (err.response?.data?.message || err.message) });
     } finally {
       setReplenishing(false);
     }
@@ -80,15 +83,13 @@ export default function DashboardPage() {
         <div className="balance-top-row">
           <div className="balance-label">Total Available Balance</div>
           <div className="balance-chip-icon">
-            <svg width="32" height="24" viewBox="0 0 34 26" fill="none">
-              <rect width="34" height="26" rx="4" fill="#ffffff" fillOpacity="0.25" stroke="#ffffff" strokeWidth="1.2"/>
-              <path d="M0 13H34M11 0V26M23 0V26" stroke="#ffffff" strokeOpacity="0.6"/>
-            </svg>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M5 12.55a11 11 0 0 1 14.08 0"></path>
-              <path d="M1.42 9a16 16 0 0 1 21.16 0"></path>
-              <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
-              <line x1="12" y1="20" x2="12.01" y2="20"></line>
+            <div className={`ws-indicator ${connected ? 'live' : ''}`}>
+              <div className="ws-dot"></div>
+              <span>{connected ? 'LIVE WEBSOCKET' : 'CONNECTING...'}</span>
+            </div>
+            <svg width="30" height="22" viewBox="0 0 34 26" fill="none">
+              <rect width="34" height="26" rx="4" fill="#ffffff" fillOpacity="0.22" stroke="#ffffff" strokeWidth="1.2"/>
+              <path d="M0 13H34M11 0V26M23 0V26" stroke="#ffffff" strokeOpacity="0.55"/>
             </svg>
           </div>
         </div>
@@ -142,12 +143,13 @@ export default function DashboardPage() {
             <div className="quota-fill" style={{ width: `${100 - quotaPercent}%` }}></div>
           </div>
         </div>
-
-        <div className={`ws-indicator ${connected ? 'live' : ''}`}>
-          <div className="ws-dot"></div>
-          <span>{connected ? 'LIVE WEBSOCKET' : 'CONNECTING...'}</span>
-        </div>
       </div>
+
+      {notice && (
+        <div className={notice.type === 'error' ? 'error-banner' : 'success-banner'} style={{ marginBottom: 20 }}>
+          {notice.text}
+        </div>
+      )}
 
       <div className="action-grid">
         <Link to="/pay" className="action-card">

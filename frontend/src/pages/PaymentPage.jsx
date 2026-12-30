@@ -42,7 +42,7 @@ export default function PaymentPage() {
       a.click();
       window.URL.revokeObjectURL(url);
     } catch (err) {
-      alert('Could not export CSV: ' + (err.message || 'Error'));
+      setError('Could not export CSV: ' + (err.response?.data?.message || err.message || 'Error'));
     }
   }
 

@@ -49,10 +49,15 @@ export default function LoginPage() {
             <span className="gdot yellow" style={{ width: 11, height: 11 }}></span>
             <span className="gdot green" style={{ width: 11, height: 11 }}></span>
           </div>
-          <h1 style={{ color: '#202124', fontWeight: 800, letterSpacing: '-0.03em' }}>
+          <h1 style={{ color: 'var(--text-primary)', fontWeight: 800, letterSpacing: '-0.035em' }}>
             Offline UPI
           </h1>
-          <p className="subtitle">Enterprise Digital Payments</p>
+          <p className="subtitle" style={{ marginBottom: 0 }}>Air-Gapped Digital Settlement Platform</p>
+          <div className="auth-security-row">
+            <span className="auth-security-pill">RSA-2048 OAEP</span>
+            <span className="auth-security-pill">AES-256 GCM</span>
+            <span className="auth-security-pill">ECDSA P-256</span>
+          </div>
         </div>
 
         <form onSubmit={handleSubmit}>
