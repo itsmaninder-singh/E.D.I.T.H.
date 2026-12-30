@@ -8,6 +8,10 @@ export function submitPayment(receiverVpa, amount, idempotencyKey) {
   return client.post('/payments', { receiverVpa, amount, idempotencyKey }).then((r) => r.data);
 }
 
+export function listTransactions() {
+  return client.get('/payments').then((r) => r.data);
+}
+
 export function getTransaction(id) {
   return client.get(`/payments/${id}`).then((r) => r.data);
 }

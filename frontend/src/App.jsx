@@ -6,6 +6,7 @@ import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import DashboardPage from './pages/DashboardPage';
 import PaymentPage from './pages/PaymentPage';
+import HistoryPage from './pages/HistoryPage';
 import ContactsPage from './pages/ContactsPage';
 import OfflineDemoPage from './pages/OfflineDemoPage';
 import QrPaymentPage from './pages/QrPaymentPage';
@@ -24,6 +25,7 @@ export default function App() {
               <Route path="/register" element={<RegisterPage />} />
               <Route path="/" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
               <Route path="/pay" element={<ProtectedRoute><PaymentPage /></ProtectedRoute>} />
+              <Route path="/history" element={<ProtectedRoute><HistoryPage /></ProtectedRoute>} />
               <Route path="/contacts" element={<ProtectedRoute><ContactsPage /></ProtectedRoute>} />
               <Route path="/offline" element={<ProtectedRoute><OfflineDemoPage /></ProtectedRoute>} />
               <Route path="/qr" element={<ProtectedRoute><QrPaymentPage /></ProtectedRoute>} />

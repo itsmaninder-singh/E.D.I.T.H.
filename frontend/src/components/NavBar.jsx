@@ -31,6 +31,7 @@ export default function NavBar() {
   const links = [
     { to: '/', label: 'Dashboard' },
     { to: '/pay', label: 'Send Money' },
+    { to: '/history', label: 'History' },
     { to: '/qr', label: 'QR Pay' },
     { to: '/offline', label: 'Mesh Demo' },
     { to: '/contacts', label: 'Contacts' },

@@ -1,11 +1,15 @@
 package com.upi.simple.controller;
 
 import com.upi.simple.dto.SubmitPaymentRequest;
+import com.upi.simple.dto.TransactionHistoryItemResponse;
 import com.upi.simple.dto.TransactionResponse;
 import com.upi.simple.entity.Transaction;
+import com.upi.simple.entity.UpiId;
 import com.upi.simple.entity.Wallet;
 import com.upi.simple.exception.TransactionNotFoundException;
+import com.upi.simple.exception.WalletNotFoundException;
 import com.upi.simple.repository.TransactionRepository;
+import com.upi.simple.repository.UpiIdRepository;
 import com.upi.simple.repository.WalletRepository;
 import com.upi.simple.service.PaymentService;
 import com.upi.simple.service.TransactionExportService;
@@ -17,6 +21,9 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @RestController
@@ -26,14 +33,49 @@ public class PaymentController {
     private final PaymentService paymentService;
     private final TransactionRepository transactionRepository;
     private final WalletRepository walletRepository;
+    private final UpiIdRepository upiIdRepository;
     private final TransactionExportService transactionExportService;
 
     public PaymentController(PaymentService paymentService, TransactionRepository transactionRepository,
-                             WalletRepository walletRepository, TransactionExportService transactionExportService) {
+                             WalletRepository walletRepository, UpiIdRepository upiIdRepository,
+                             TransactionExportService transactionExportService) {
         this.paymentService = paymentService;
         this.transactionRepository = transactionRepository;
         this.walletRepository = walletRepository;
+        this.upiIdRepository = upiIdRepository;
         this.transactionExportService = transactionExportService;
+    }
+
+    @GetMapping
+    public ResponseEntity<List<TransactionHistoryItemResponse>> list(Authentication authentication) {
+        UUID userId = (UUID) authentication.getPrincipal();
+        Wallet myWallet = walletRepository.findByUserId(userId)
+                .orElseThrow(() -> new WalletNotFoundException(userId.toString()));
+
+        List<Transaction> txns = transactionRepository.findAllForWallet(myWallet.getId());
+        Map<UUID, String> vpaByWalletId = new HashMap<>();
+
+        List<TransactionHistoryItemResponse> items = txns.stream().map(t -> {
+            boolean sent = myWallet.getId().equals(t.getSenderWalletId());
+            UUID counterpartyWalletId = sent ? t.getReceiverWalletId() : t.getSenderWalletId();
+            String counterpartyVpa = vpaByWalletId.computeIfAbsent(counterpartyWalletId, wId ->
+                    walletRepository.findById(wId)
+                            .flatMap(w -> upiIdRepository.findFirstByUserIdAndActiveTrue(w.getUserId()))
+                            .map(UpiId::getVpa)
+                            .orElse(wId.toString().substring(0, 8)));
+
+            return new TransactionHistoryItemResponse(
+                    t.getId().toString(),
+                    sent ? "SENT" : "RECEIVED",
+                    counterpartyVpa,
+                    t.getAmount(),
+                    t.getStatus().name(),
+                    t.getFailureReason(),
+                    t.getCreatedAt(),
+                    t.getSettledAt());
+        }).toList();
+
+        return ResponseEntity.ok(items);
     }
 
     @PostMapping

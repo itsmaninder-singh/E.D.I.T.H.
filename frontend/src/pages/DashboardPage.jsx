@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getMyWallet, replenishQuota } from '../api/wallet';
+import { listTransactions } from '../api/payments';
 import { useWalletSocket } from '../hooks/useWalletSocket';
 
 export default function DashboardPage() {
   const [wallet, setWallet] = useState(null);
   const [loading, setLoading] = useState(true);
   const [liveEvents, setLiveEvents] = useState([]);
+  const [recentTxns, setRecentTxns] = useState([]);
   const [flash, setFlash] = useState(false);
   const [replenishing, setReplenishing] = useState(false);
   const [notice, setNotice] = useState(null);
@@ -27,9 +29,18 @@ export default function DashboardPage() {
     }
   }
 
+  const refreshRecentTxns = useCallback(() => {
+    listTransactions()
+      .then((rows) => setRecentTxns(rows.slice(0, 5)))
+      .catch(() => {});
+  }, []);
+
   useEffect(() => {
     getMyWallet()
-      .then(setWallet)
+      .then((w) => {
+        setWallet(w);
+        refreshRecentTxns();
+      })
       .catch((err) => {
         setNotice({
           type: 'error',
@@ -37,7 +48,7 @@ export default function DashboardPage() {
         });
       })
       .finally(() => setLoading(false));
-  }, []);
+  }, [refreshRecentTxns]);
 
   const handleSocketMessage = useCallback((msg) => {
     setLiveEvents((prev) => [
@@ -47,13 +58,14 @@ export default function DashboardPage() {
 
     if (msg.event === 'BALANCE_UPDATED' || msg.event === 'PAYMENT_SETTLED') {
       setWallet((prev) => (prev ? { ...prev, balance: msg.balance ?? prev.balance } : prev));
+      refreshRecentTxns();
       setFlash(true);
       setTimeout(() => setFlash(false), 900);
     }
     if (msg.event === 'WALLET_FROZEN' || msg.event === 'WALLET_UNFROZEN') {
       setWallet((prev) => (prev ? { ...prev, status: msg.event === 'WALLET_FROZEN' ? 'FROZEN' : 'ACTIVE' } : prev));
     }
-  }, []);
+  }, [refreshRecentTxns]);
 
   const connected = useWalletSocket(wallet?.walletId, handleSocketMessage);
 
@@ -211,6 +223,68 @@ export default function DashboardPage() {
             <p>Favorite recipients</p>
           </div>
         </Link>
+      </div>
+
+      <div className="card">
+        <div className="mesh-header-row" style={{ marginBottom: 8 }}>
+          <h2 style={{ marginBottom: 0 }}>Recent Transactions</h2>
+          <Link to="/history" style={{ fontSize: 13.5, fontWeight: 700, color: 'var(--gpay-blue)', textDecoration: 'none' }}>
+            View all →
+          </Link>
+        </div>
+        {recentTxns.length === 0 ? (
+          <p style={{ color: 'var(--text-secondary)', fontSize: 13.5, padding: '12px 0', fontWeight: 500 }}>
+            No transactions recorded yet. Send an online, QR, or mesh payment to see it here.
+          </p>
+        ) : (
+          <ul className="txn-list">
+            {recentTxns.map((t) => {
+              const isSent = t.direction === 'SENT';
+              const statusClass =
+                t.status === 'SUCCESS' ? 'success' :
+                t.status === 'FAILED' ? 'failed' :
+                t.status === 'REVERSED' ? 'reversed' : 'neutral';
+
+              return (
+                <li key={t.id} className="txn-row">
+                  <div className="txn-left">
+                    <div className={`txn-icon ${isSent ? 'sent' : 'received'}`}>
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                        {isSent ? (
+                          <>
+                            <line x1="7" y1="17" x2="17" y2="7"></line>
+                            <polyline points="7 7 17 7 17 17"></polyline>
+                          </>
+                        ) : (
+                          <>
+                            <line x1="17" y1="7" x2="7" y2="17"></line>
+                            <polyline points="17 17 7 17 7 7"></polyline>
+                          </>
+                        )}
+                      </svg>
+                    </div>
+                    <div>
+                      <div className="txn-title">
+                        {isSent ? `Paid to ${t.counterpartyVpa}` : `Received from ${t.counterpartyVpa}`}
+                      </div>
+                      <div className="txn-meta">
+                        <span>{new Date(t.settledAt || t.createdAt).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>
+                        <span>·</span>
+                        <span className="txn-id">{t.id.slice(0, 8)}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="txn-right">
+                    <div className={`txn-amount ${isSent ? 'sent' : 'received'}`}>
+                      {isSent ? '-' : '+'}₹{Number(t.amount).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    </div>
+                    <span className={`status-badge ${statusClass}`}>{t.status}</span>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </div>
 
       <div className="card">
