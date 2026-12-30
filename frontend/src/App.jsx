@@ -37,7 +37,7 @@ export default function App() {
           </main>
           <footer className="app-footer">
             <div className="app-footer-inner">
-              <span>E.D.I.T.H. — Offline UPI Settlement Platform</span>
+              <span>EDITH — Air-Gapped Payment Platform</span>
               <span>RSA-2048 OAEP · AES-256 GCM · ECDSA P-256 · Destination-Bound Seals</span>
             </div>
           </footer>

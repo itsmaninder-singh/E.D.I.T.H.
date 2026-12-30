@@ -51,7 +51,7 @@ export default function NavBar() {
             <span className="gdot yellow"></span>
             <span className="gdot green"></span>
           </div>
-          <span>Offline UPI</span>
+          <span>EDITH</span>
         </div>
       </Link>
 

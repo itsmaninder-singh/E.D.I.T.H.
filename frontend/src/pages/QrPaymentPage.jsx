@@ -308,7 +308,7 @@ export default function QrPaymentPage() {
           {qrDataUrl && (
             <div style={{ marginTop: 24, textAlign: 'center' }}>
               <div className="qr-image-wrap">
-                <img src={qrDataUrl} alt="Offline UPI QR" className="qr-code-img" />
+                <img src={qrDataUrl} alt="EDITH Offline QR" className="qr-code-img" />
               </div>
               <p style={{ color: 'var(--gpay-green-dark)', fontSize: 13, fontWeight: 700 }}>
                 Offline Payload Encrypted (RSA-OAEP + AES-GCM + ECDSA)

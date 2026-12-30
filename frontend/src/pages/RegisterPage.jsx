@@ -32,7 +32,7 @@ export default function RegisterPage() {
   return (
     <div className="auth-page">
       <form className="auth-card" onSubmit={handleSubmit}>
-        <h1>Offline UPI</h1>
+        <h1>EDITH</h1>
         <p className="subtitle">Create your account</p>
 
         <label>Email</label>

@@ -50,7 +50,7 @@ export default function LoginPage() {
             <span className="gdot green" style={{ width: 11, height: 11 }}></span>
           </div>
           <h1 style={{ color: 'var(--text-primary)', fontWeight: 800, letterSpacing: '-0.035em' }}>
-            Offline UPI
+            EDITH
           </h1>
           <p className="subtitle" style={{ marginBottom: 0 }}>Air-Gapped Digital Settlement Platform</p>
           <div className="auth-security-row">
