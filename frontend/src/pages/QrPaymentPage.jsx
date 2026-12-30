@@ -262,7 +262,6 @@ export default function QrPaymentPage() {
           <p>Air-gapped transaction generation, local offline outbox, and automatic reconnect sync</p>
         </div>
         <div className={`mesh-live-pill ${isOnline ? 'live' : ''}`}>
-          <span className="mesh-live-dot" style={!isOnline ? { background: '#f9ab00' } : undefined}></span>
           <span>{isOnline ? 'ONLINE · AUTO-SYNC READY' : 'OFFLINE · QUEUING LOCALLY'}</span>
         </div>
       </div>

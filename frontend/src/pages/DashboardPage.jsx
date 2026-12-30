@@ -72,8 +72,7 @@ export default function DashboardPage() {
   if (loading) {
     return (
       <div className="page-container" style={{ textAlign: 'center', paddingTop: 80 }}>
-        <div className="ws-dot" style={{ width: 24, height: 24, margin: '0 auto', backgroundColor: 'var(--gpay-blue)' }}></div>
-        <p style={{ color: '#5f6368', marginTop: 14, fontWeight: 600 }}>Loading wallet data...</p>
+        <p style={{ color: 'var(--text-secondary)', fontWeight: 600 }}>Loading wallet data...</p>
       </div>
     );
   }
@@ -104,7 +103,6 @@ export default function DashboardPage() {
           <div className="balance-label">Total Available Balance</div>
           <div className="balance-chip-icon">
             <div className={`ws-indicator ${connected ? 'live' : ''}`}>
-              <div className="ws-dot"></div>
               <span>{connected ? 'LIVE WEBSOCKET' : 'CONNECTING...'}</span>
             </div>
             <svg width="30" height="22" viewBox="0 0 34 26" fill="none">

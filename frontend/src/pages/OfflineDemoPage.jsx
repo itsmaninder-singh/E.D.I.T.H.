@@ -365,7 +365,6 @@ export default function OfflineDemoPage() {
           <p>Watch an encrypted, destination-sealed payment hop across offline phones until a bridge settles it</p>
         </div>
         <div className={`mesh-live-pill ${socketConnected ? 'live' : ''}`}>
-          <span className="mesh-live-dot"></span>
           <span>{socketConnected ? 'LIVE MESH SYNC' : 'CONNECTING...'}</span>
         </div>
       </div>

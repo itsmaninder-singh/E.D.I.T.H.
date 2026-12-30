@@ -120,13 +120,10 @@ export default function PaymentPage() {
         {result && (
           <div className={isSuccess ? 'success-banner' : 'error-banner'} style={{ marginTop: 18 }}>
             {isSuccess ? (
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                <div style={{ width: 8, height: 8, borderRadius: '50%', backgroundColor: 'var(--gpay-green)' }}></div>
-                <div>
-                  <div style={{ fontWeight: 800, color: 'var(--gpay-green-dark)' }}>Payment Successful</div>
-                  <div style={{ fontSize: 12.5, opacity: 0.9 }}>
-                    Transaction ID: {result.id} • Settled
-                  </div>
+              <div>
+                <div style={{ fontWeight: 800, color: 'var(--gpay-green-dark)' }}>Payment Successful</div>
+                <div style={{ fontSize: 12.5, opacity: 0.9 }}>
+                  Transaction ID: {result.id} • Settled
                 </div>
               </div>
             ) : (
