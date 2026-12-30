@@ -65,8 +65,8 @@ export default function DashboardPage() {
     );
   }
 
-  const quotaTotal = Number(wallet.offlineQuota || 500);
-  const quotaSpent = Number(wallet.offlineSpent || 0);
+  const quotaTotal = Number(wallet.offlineQuota ?? 0);
+  const quotaSpent = Number(wallet.offlineSpent ?? 0);
   const quotaPercent = quotaTotal > 0 ? Math.min(100, Math.round((quotaSpent / quotaTotal) * 100)) : 0;
 
   return (

@@ -67,6 +67,13 @@ public class DemoDataSeeder implements ApplicationRunner {
 
             upiIdService.register(user.getId(), vpa);
             log.info("Seeded demo account {} ({}) role={} balance={}", email, vpa, role, balance);
+        } else if ("USER".equals(role)) {
+            Wallet wallet = walletRepository.findByUserId(user.getId()).orElse(null);
+            if (wallet != null && (wallet.getOfflineQuota() == null || wallet.getOfflineQuota().signum() == 0)) {
+                wallet.setOfflineQuota(new BigDecimal("500.00"));
+                walletRepository.save(wallet);
+                log.info("Backfilled offline quota to 500.00 for demo account {}", email);
+            }
         }
 
         boolean rotated = userKeyPairService.ensureDeviceKeyAvailable(user.getId()) != null;
