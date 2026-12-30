@@ -40,6 +40,12 @@ frontend/dist/
 ### Persistent Keys ###
 keys/
 
+### Env Files ###
+.env
+.env.local
+frontend/.env
+frontend/.env.local
+
 ### Social & Promo Media ###
 linkedin_*.jpg
 linkedin_*.png
