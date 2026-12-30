@@ -30,6 +30,12 @@ export default function DashboardPage() {
   useEffect(() => {
     getMyWallet()
       .then(setWallet)
+      .catch((err) => {
+        setNotice({
+          type: 'error',
+          text: err.response?.data?.message || 'Unable to load wallet. Please sign in again or check the server.'
+        });
+      })
       .finally(() => setLoading(false));
   }, []);
 
@@ -63,7 +69,9 @@ export default function DashboardPage() {
   if (!wallet) {
     return (
       <div className="page-container">
-        <div className="card error-banner">Unable to load wallet. Please ensure the backend server is reachable.</div>
+        <div className="card error-banner">
+          {notice?.text || 'Unable to load wallet. Please sign in again or check the server.'}
+        </div>
       </div>
     );
   }
