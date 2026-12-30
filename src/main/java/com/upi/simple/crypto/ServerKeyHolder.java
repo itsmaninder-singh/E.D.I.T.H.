@@ -21,25 +21,34 @@ public class ServerKeyHolder {
     @Value("${upi.server.key-path:keys/server_rsa.key}")
     private String keyFilePath = "keys/server_rsa.key";
 
+    @Value("${upi.server.key-data:}")
+    private String keyData;
+
     private KeyPair keyPair;
 
     @PostConstruct
     public void init() throws Exception {
+        if (keyData != null && !keyData.isBlank()) {
+            try {
+                KeyPair loaded = parseKeyPair(keyData);
+                if (loaded != null) {
+                    this.keyPair = loaded;
+                    log.info("Loaded offline-payment server RSA keypair from SERVER_RSA_KEY environment variable");
+                    return;
+                }
+            } catch (Exception ex) {
+                log.warn("Could not load key from SERVER_RSA_KEY: {}. Falling back to file/generated key.", ex.getMessage());
+            }
+        }
+
         if (keyFilePath != null && !keyFilePath.isBlank()) {
             File keyFile = new File(keyFilePath);
             if (keyFile.exists()) {
                 try {
-                    byte[] bytes = Files.readAllBytes(keyFile.toPath());
-                    String content = new String(bytes);
-                    String[] parts = content.split("---SPLIT---");
-                    if (parts.length == 2) {
-                        byte[] pubBytes = Base64.getDecoder().decode(parts[0].trim());
-                        byte[] privBytes = Base64.getDecoder().decode(parts[1].trim());
-
-                        KeyFactory kf = KeyFactory.getInstance("RSA");
-                        PublicKey pub = kf.generatePublic(new X509EncodedKeySpec(pubBytes));
-                        PrivateKey priv = kf.generatePrivate(new PKCS8EncodedKeySpec(privBytes));
-                        this.keyPair = new KeyPair(pub, priv);
+                    String content = Files.readString(keyFile.toPath());
+                    KeyPair loaded = parseKeyPair(content);
+                    if (loaded != null) {
+                        this.keyPair = loaded;
                         log.info("Loaded persistent offline-payment server RSA keypair from {}", keyFilePath);
                         return;
                     }
@@ -67,6 +76,19 @@ public class ServerKeyHolder {
                 log.warn("Could not persist key to {}: {}", keyFilePath, e.getMessage());
             }
         }
+    }
+
+    private KeyPair parseKeyPair(String content) throws Exception {
+        String[] parts = content.split("---SPLIT---");
+        if (parts.length != 2) {
+            return null;
+        }
+        byte[] pubBytes = Base64.getDecoder().decode(parts[0].trim());
+        byte[] privBytes = Base64.getDecoder().decode(parts[1].trim());
+        KeyFactory kf = KeyFactory.getInstance("RSA");
+        PublicKey pub = kf.generatePublic(new X509EncodedKeySpec(pubBytes));
+        PrivateKey priv = kf.generatePrivate(new PKCS8EncodedKeySpec(privBytes));
+        return new KeyPair(pub, priv);
     }
 
     public PublicKey getPublicKey() { return keyPair.getPublic(); }

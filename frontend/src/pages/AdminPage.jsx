@@ -84,9 +84,10 @@ function TransactionsTab() {
       <div className="inline-form">
         <select value={status} onChange={(e) => setStatus(e.target.value)}>
           <option value="">All statuses</option>
-          <option value="COMPLETED">COMPLETED</option>
+          <option value="SUCCESS">SUCCESS</option>
           <option value="FAILED">FAILED</option>
           <option value="REVERSED">REVERSED</option>
+          <option value="EXPIRED">EXPIRED</option>
         </select>
         <button onClick={search}>Search</button>
       </div>

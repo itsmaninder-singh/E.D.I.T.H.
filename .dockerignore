@@ -1,0 +1,9 @@
+target/
+frontend/
+keys/
+.git/
+.idea/
+.vscode/
+*.log
+linkedin_*.jpg
+linkedin_*.png

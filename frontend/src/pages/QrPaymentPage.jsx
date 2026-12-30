@@ -230,7 +230,7 @@ export default function QrPaymentPage() {
               rows={4}
               value={pastedJson}
               onChange={(e) => setPastedJson(e.target.value)}
-              placeholder='{"ciphertext": "...", "maxHops": 5, ...}'
+              placeholder='{"packetId": "...", "ttl": 5, "createdAt": 0, "ciphertext": "..."}'
             />
             {scanError && <div className="error-banner">{scanError}</div>}
             <button type="submit" disabled={scanBusy || !pastedJson.trim()}>
@@ -245,9 +245,9 @@ export default function QrPaymentPage() {
                   Ingest Outcome: {scanResult.outcome}
                 </div>
                 <div style={{ fontSize: 12.5, marginTop: 2 }}>
-                  {scanResult.settledTransactionId
-                    ? `Settled as Txn: ${scanResult.settledTransactionId}`
-                    : scanResult.rejectionReason || 'Duplicate or invalid packet dropped'}
+                  {scanResult.transactionId
+                    ? `Settled as Txn: ${scanResult.transactionId}`
+                    : scanResult.reason || 'Duplicate or invalid packet dropped'}
                 </div>
               </div>
             </div>

@@ -20,10 +20,13 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.security.PublicKey;
 import java.time.Instant;
+import java.util.UUID;
 
 @Service
 public class OfflinePaymentService {
@@ -146,10 +149,16 @@ public class OfflinePaymentService {
 
         try {
             senderWallet.consumeOfflineQuota(payload.getAmount());
-            walletRepository.save(senderWallet);
-        } catch (Exception ex) {
-            log.warn("Offline quota exceeded for packet {}: {}", shortHash(packetHash), ex.getMessage());
+            walletRepository.saveAndFlush(senderWallet);
+        } catch (AppException ex) {
+            log.warn("Offline quota rejected for packet {}: {}", shortHash(packetHash), ex.getMessage());
             return OfflineIngestResult.rejected(packetHash, "offline_quota_exceeded");
+        } catch (ObjectOptimisticLockingFailureException ex) {
+            if (transactionRepository.findByIdempotencyKey(packetHash).isPresent()) {
+                return OfflineIngestResult.duplicate(packetHash);
+            }
+            log.warn("Concurrent wallet update while consuming offline quota for packet {}", shortHash(packetHash));
+            return OfflineIngestResult.rejected(packetHash, "concurrent_update_conflict");
         }
 
         Transaction transaction = new Transaction();
@@ -169,8 +178,7 @@ public class OfflinePaymentService {
             transactionRepository.saveAndFlush(transaction);
         } catch (DataIntegrityViolationException e) {
             log.info("DUPLICATE packet {} — lost the race to a concurrent bridge upload", shortHash(packetHash));
-            senderWallet.rollbackOfflineQuota(payload.getAmount());
-            walletRepository.save(senderWallet);
+            safeRollbackQuota(senderWallet.getId(), payload.getAmount());
             return OfflineIngestResult.duplicate(packetHash);
         }
 
@@ -180,10 +188,29 @@ public class OfflinePaymentService {
             return OfflineIngestResult.settled(packetHash, settled.getId().toString());
         } catch (AppException ex) {
             log.warn("Offline packet {} rejected: {}", shortHash(packetHash), ex.getMessage());
-            senderWallet.rollbackOfflineQuota(payload.getAmount());
-            walletRepository.save(senderWallet);
+            safeRollbackQuota(senderWallet.getId(), payload.getAmount());
             return OfflineIngestResult.rejected(packetHash, ex.getMessage());
+        } catch (RuntimeException ex) {
+            log.warn("Offline packet {} failed during settlement: {}", shortHash(packetHash), ex.getMessage());
+            safeRollbackQuota(senderWallet.getId(), payload.getAmount());
+            throw ex;
         }
+    }
+
+    private void safeRollbackQuota(UUID walletId, BigDecimal amount) {
+        for (int attempt = 0; attempt < 3; attempt++) {
+            try {
+                Wallet fresh = walletRepository.findById(walletId).orElse(null);
+                if (fresh == null) {
+                    return;
+                }
+                fresh.rollbackOfflineQuota(amount);
+                walletRepository.saveAndFlush(fresh);
+                return;
+            } catch (ObjectOptimisticLockingFailureException ignored) {
+            }
+        }
+        log.warn("Could not rollback offline quota for wallet {} after retries", walletId);
     }
 
     private String shortHash(String hash) {

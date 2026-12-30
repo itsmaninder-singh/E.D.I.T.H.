@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Client } from '@stomp/stompjs';
 import SockJS from 'sockjs-client';
 
+const WS_URL = import.meta.env.VITE_WS_URL || '/ws';
+
 export function useWalletSocket(walletId, onMessage) {
   const clientRef = useRef(null);
   const [connected, setConnected] = useState(false);
@@ -10,7 +12,7 @@ export function useWalletSocket(walletId, onMessage) {
     if (!walletId) return undefined;
 
     const client = new Client({
-      webSocketFactory: () => new SockJS('/ws'),
+      webSocketFactory: () => new SockJS(WS_URL),
       reconnectDelay: 3000,
       onConnect: () => {
         setConnected(true);
