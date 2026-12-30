@@ -1,7 +1,13 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import QRCode from 'qrcode';
 import jsQR from 'jsqr';
 import { buildOfflinePacket, ingestOfflinePacket } from '../api/offline';
+import {
+  clearOfflineOutbox,
+  getOfflineOutbox,
+  removeOfflinePacket,
+  saveOfflinePacket
+} from '../utils/offlineStorage';
 
 export default function QrPaymentPage() {
   const [activeTab, setActiveTab] = useState('generate');
@@ -11,6 +17,7 @@ export default function QrPaymentPage() {
   const [qrDataUrl, setQrDataUrl] = useState('');
   const [packetPreview, setPacketPreview] = useState(null);
   const [genError, setGenError] = useState('');
+  const [genNotice, setGenNotice] = useState('');
   const [genBusy, setGenBusy] = useState(false);
 
   const [pastedJson, setPastedJson] = useState('');
@@ -20,14 +27,90 @@ export default function QrPaymentPage() {
   const [cameraActive, setCameraActive] = useState(false);
   const [cameraError, setCameraError] = useState('');
 
+  const [isOnline, setIsOnline] = useState(navigator.onLine);
+  const [outbox, setOutbox] = useState(() => getOfflineOutbox());
+  const [syncing, setSyncing] = useState(false);
+  const [syncReport, setSyncReport] = useState([]);
+
   const videoRef = useRef(null);
   const canvasRef = useRef(null);
   const streamRef = useRef(null);
   const scanLoopRef = useRef(null);
+  const syncingRef = useRef(false);
+
+  const toIngestPayload = useCallback((entry) => ({
+    packetId: entry.packetId,
+    ttl: entry.ttl,
+    createdAt: entry.createdAt,
+    ciphertext: entry.ciphertext,
+    recipientSeal: entry.recipientSeal || null
+  }), []);
+
+  const syncOutbox = useCallback(async () => {
+    const queued = getOfflineOutbox();
+    if (queued.length === 0 || syncingRef.current || !navigator.onLine) {
+      return;
+    }
+    syncingRef.current = true;
+    setSyncing(true);
+    const results = [];
+
+    for (const entry of queued) {
+      try {
+        const res = await ingestOfflinePacket(toIngestPayload(entry));
+        removeOfflinePacket(entry.id);
+        results.push({
+          id: entry.id,
+          packetId: String(entry.packetId || '').slice(0, 8),
+          outcome: res.outcome,
+          detail: res.transactionId || res.reason || 'Processed'
+        });
+      } catch (err) {
+        if (!err.response) {
+          results.push({
+            id: entry.id,
+            packetId: String(entry.packetId || '').slice(0, 8),
+            outcome: 'DEFERRED',
+            detail: 'Still offline'
+          });
+          break;
+        }
+        removeOfflinePacket(entry.id);
+        results.push({
+          id: entry.id,
+          packetId: String(entry.packetId || '').slice(0, 8),
+          outcome: 'ERROR',
+          detail: err.response?.data?.message || 'Rejected by server'
+        });
+      }
+    }
+
+    setOutbox(getOfflineOutbox());
+    setSyncReport(results);
+    syncingRef.current = false;
+    setSyncing(false);
+  }, [toIngestPayload]);
+
+  useEffect(() => {
+    function handleOnline() {
+      setIsOnline(true);
+      syncOutbox();
+    }
+    function handleOffline() {
+      setIsOnline(false);
+    }
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, [syncOutbox]);
 
   async function handleGenerate(e) {
     e.preventDefault();
     setGenError('');
+    setGenNotice('');
     setGenBusy(true);
     try {
       const packet = await buildOfflinePacket(senderVpa, receiverVpa, Number(amount), 5);
@@ -45,15 +128,52 @@ export default function QrPaymentPage() {
     }
   }
 
+  function handleQueuePreview() {
+    if (!packetPreview) return;
+    const updated = saveOfflinePacket(packetPreview);
+    setOutbox(updated);
+    setGenNotice(`Packet ${String(packetPreview.packetId).slice(0, 8)} saved to local offline outbox.`);
+  }
+
+  async function handleCopyPacket() {
+    if (!packetPreview) return;
+    try {
+      await navigator.clipboard.writeText(JSON.stringify(packetPreview));
+      setGenNotice('Encrypted packet JSON copied to clipboard.');
+    } catch {
+      setGenError('Could not copy to clipboard.');
+    }
+  }
+
   async function submitPacket(packet) {
     setScanError('');
     setScanResult(null);
+
+    if (!navigator.onLine) {
+      const updated = saveOfflinePacket(packet);
+      setOutbox(updated);
+      setScanResult({
+        outcome: 'QUEUED_OFFLINE',
+        reason: 'Device is offline. Packet saved locally and will auto-sync on reconnect.'
+      });
+      return;
+    }
+
     setScanBusy(true);
     try {
-      const result = await ingestOfflinePacket(packet);
+      const result = await ingestOfflinePacket(toIngestPayload(packet));
       setScanResult(result);
     } catch (err) {
-      setScanError(err.response?.data?.message || 'Could not ingest offline packet');
+      if (!err.response) {
+        const updated = saveOfflinePacket(packet);
+        setOutbox(updated);
+        setScanResult({
+          outcome: 'QUEUED_OFFLINE',
+          reason: 'Server unreachable. Packet queued locally and will auto-sync when online.'
+        });
+      } else {
+        setScanError(err.response?.data?.message || 'Could not ingest offline packet');
+      }
     } finally {
       setScanBusy(false);
     }
@@ -67,6 +187,16 @@ export default function QrPaymentPage() {
     } catch {
       setScanError('Invalid JSON format. Please paste a valid offline packet object.');
     }
+  }
+
+  function handleRemoveOutboxItem(id) {
+    setOutbox(removeOfflinePacket(id));
+  }
+
+  function handleClearOutbox() {
+    clearOfflineOutbox();
+    setOutbox([]);
+    setSyncReport([]);
   }
 
   async function startCamera() {
@@ -126,12 +256,18 @@ export default function QrPaymentPage() {
 
   return (
     <div className="page-container">
-      <div className="page-header">
-        <h1>Offline QR Engine</h1>
-        <p>Air-gapped transaction generation and camera ingestion using asymmetric ECDSA signatures</p>
+      <div className="mesh-header-row">
+        <div className="page-header" style={{ marginBottom: 0 }}>
+          <h1>Offline QR Engine</h1>
+          <p>Air-gapped transaction generation, local offline outbox, and automatic reconnect sync</p>
+        </div>
+        <div className={`mesh-live-pill ${isOnline ? 'live' : ''}`}>
+          <span className="mesh-live-dot" style={!isOnline ? { background: '#f9ab00' } : undefined}></span>
+          <span>{isOnline ? 'ONLINE · AUTO-SYNC READY' : 'OFFLINE · QUEUING LOCALLY'}</span>
+        </div>
       </div>
 
-      <div className="tab-bar">
+      <div className="tab-bar" style={{ marginTop: 22 }}>
         <button
           className={activeTab === 'generate' ? 'active' : ''}
           onClick={() => setActiveTab('generate')}
@@ -142,15 +278,15 @@ export default function QrPaymentPage() {
           className={activeTab === 'scan' ? 'active' : ''}
           onClick={() => setActiveTab('scan')}
         >
-          Scan & Settle QR
+          Scan &amp; Settle QR
         </button>
       </div>
 
       {activeTab === 'generate' ? (
         <form className="card" onSubmit={handleGenerate}>
           <h2>Generate Signed Offline QR</h2>
-          <p style={{ color: '#5f6368', fontSize: 13.5, marginBottom: 16 }}>
-            Creates a tamper-proof signed payload that can be scanned by a merchant device completely offline.
+          <p style={{ color: 'var(--text-secondary)', fontSize: 13.5, marginBottom: 16 }}>
+            Creates a tamper-proof signed payload that can be scanned or queued completely offline.
           </p>
 
           <label>Sender VPA</label>
@@ -163,6 +299,7 @@ export default function QrPaymentPage() {
           <input type="number" step="0.01" min="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} required />
 
           {genError && <div className="error-banner">{genError}</div>}
+          {genNotice && <div className="success-banner" style={{ marginTop: 14 }}>{genNotice}</div>}
 
           <button type="submit" disabled={genBusy}>
             {genBusy ? 'Encrypting & Signing...' : 'Generate Offline QR'}
@@ -177,19 +314,30 @@ export default function QrPaymentPage() {
                 Offline Payload Encrypted (RSA-OAEP + AES-GCM + ECDSA)
               </p>
               {packetPreview && (
-                <div style={{ background: '#f8fafd', padding: 14, borderRadius: 12, fontSize: 11.5, textAlign: 'left', marginTop: 14, border: '1px solid var(--border-light)' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-                    <div style={{ color: 'var(--gpay-blue)', fontWeight: 800 }}>DESTINATION COMMITMENT SEAL</div>
-                    <span style={{ background: '#e6f4ea', color: 'var(--gpay-green-dark)', padding: '2px 8px', borderRadius: 10, fontSize: 10.5, fontWeight: 800 }}>CBDC SEALED</span>
+                <>
+                  <div style={{ background: '#f8fafd', padding: 14, borderRadius: 12, fontSize: 11.5, textAlign: 'left', marginTop: 14, border: '1px solid var(--border-light)' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+                      <div style={{ color: 'var(--gpay-blue)', fontWeight: 800 }}>DESTINATION COMMITMENT SEAL</div>
+                      <span style={{ background: '#e6f4ea', color: 'var(--gpay-green-dark)', padding: '2px 8px', borderRadius: 10, fontSize: 10.5, fontWeight: 800 }}>CBDC SEALED</span>
+                    </div>
+                    <div style={{ color: '#202124', wordBreak: 'break-all', fontFamily: 'monospace', marginBottom: 8 }}>
+                      {packetPreview.recipientSeal ? packetPreview.recipientSeal : 'Computed'}
+                    </div>
+                    <div style={{ fontSize: 11, color: '#5f6368', borderTop: '1px solid #e8eaed', paddingTop: 6, display: 'flex', justifyContent: 'space-between' }}>
+                      <span>Bound Target: <strong style={{ color: '#202124' }}>{receiverVpa}</strong></span>
+                      <span style={{ color: 'var(--gpay-green-dark)', fontWeight: 700 }}>Tamper-Proof Math</span>
+                    </div>
                   </div>
-                  <div style={{ color: '#202124', wordBreak: 'break-all', fontFamily: 'monospace', marginBottom: 8 }}>
-                    {packetPreview.recipientSeal ? packetPreview.recipientSeal : 'Computed'}
+
+                  <div className="button-row" style={{ justifyContent: 'center', marginTop: 14 }}>
+                    <button type="button" className="secondary" onClick={handleCopyPacket}>
+                      Copy Packet JSON
+                    </button>
+                    <button type="button" className="mesh-btn-live" onClick={handleQueuePreview}>
+                      Queue to Offline Outbox
+                    </button>
                   </div>
-                  <div style={{ fontSize: 11, color: '#5f6368', borderTop: '1px solid #e8eaed', paddingTop: 6, display: 'flex', justifyContent: 'space-between' }}>
-                    <span>Bound Target: <strong style={{ color: '#202124' }}>{receiverVpa}</strong></span>
-                    <span style={{ color: 'var(--gpay-green-dark)', fontWeight: 700 }}>Tamper-Proof Math</span>
-                  </div>
-                </div>
+                </>
               )}
             </div>
           )}
@@ -197,13 +345,13 @@ export default function QrPaymentPage() {
       ) : (
         <div className="card">
           <h2>Scan / Ingest Offline QR</h2>
-          <p style={{ color: '#5f6368', fontSize: 13.5, marginBottom: 16 }}>
-            Scan an offline QR code with your camera or paste the JSON payload to ingest into the settlement engine.
+          <p style={{ color: 'var(--text-secondary)', fontSize: 13.5, marginBottom: 16 }}>
+            If your device is offline or the backend is unreachable, packets are automatically queued in the local outbox and settled once connectivity returns.
           </p>
 
           {cameraError && <div className="error-banner">{cameraError}</div>}
 
-          <div style={{ display: 'flex', gap: 10, marginBottom: 16 }}>
+          <div className="button-row" style={{ marginBottom: 16 }}>
             {!cameraActive ? (
               <button type="button" onClick={startCamera}>
                 Open Camera Scanner
@@ -234,7 +382,7 @@ export default function QrPaymentPage() {
             />
             {scanError && <div className="error-banner">{scanError}</div>}
             <button type="submit" disabled={scanBusy || !pastedJson.trim()}>
-              {scanBusy ? 'Ingesting...' : 'Submit Raw Packet'}
+              {scanBusy ? 'Ingesting...' : isOnline ? 'Submit Raw Packet' : 'Queue Packet Offline'}
             </button>
           </form>
 
@@ -254,6 +402,80 @@ export default function QrPaymentPage() {
           )}
         </div>
       )}
+
+      <div className="card">
+        <div className="mesh-header-row" style={{ marginBottom: 10 }}>
+          <h2 style={{ marginBottom: 0 }}>Local Offline Outbox ({outbox.length})</h2>
+          <div className="button-row">
+            <button
+              type="button"
+              className="mesh-btn-live"
+              onClick={syncOutbox}
+              disabled={syncing || outbox.length === 0 || !isOnline}
+            >
+              {syncing ? 'Syncing...' : 'Sync Now'}
+            </button>
+            {outbox.length > 0 && (
+              <button type="button" className="danger" onClick={handleClearOutbox} disabled={syncing}>
+                Clear Outbox
+              </button>
+            )}
+          </div>
+        </div>
+
+        <p style={{ color: 'var(--text-secondary)', fontSize: 13, marginBottom: 12 }}>
+          Stored persistently in browser localStorage. Queued packets auto-sync immediately when your connection returns.
+        </p>
+
+        {outbox.length === 0 ? (
+          <p style={{ color: 'var(--text-tertiary)', fontSize: 13, padding: '10px 0' }}>
+            Outbox is empty. Generate a QR and click &quot;Queue to Offline Outbox&quot;, or turn on Offline mode in DevTools and submit a packet.
+          </p>
+        ) : (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            {outbox.map((entry) => (
+              <div key={entry.id} className="mesh-packet-card" style={{ marginTop: 0, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginBottom: 3 }}>
+                    <strong style={{ color: 'var(--gpay-blue)' }}>PKT {String(entry.packetId || entry.id).slice(0, 8)}</strong>
+                    <span className="status-badge reversed">PENDING SYNC</span>
+                    {entry.ttl !== undefined && <span style={{ color: 'var(--text-secondary)', fontWeight: 700 }}>TTL {entry.ttl}</span>}
+                  </div>
+                  {entry.recipientSeal && (
+                    <div style={{ color: 'var(--gpay-green-dark)', wordBreak: 'break-all' }}>
+                      Seal: {String(entry.recipientSeal).slice(0, 28)}...
+                    </div>
+                  )}
+                  <div style={{ color: 'var(--text-tertiary)', marginTop: 2 }}>
+                    Queued: {new Date(entry.queuedAt).toLocaleString('en-IN')}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  className="secondary"
+                  style={{ margin: 0, padding: '6px 12px', fontSize: 12 }}
+                  onClick={() => handleRemoveOutboxItem(entry.id)}
+                >
+                  Remove
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {syncReport.length > 0 && (
+          <div style={{ marginTop: 16 }}>
+            <h3 style={{ marginTop: 0 }}>Last Sync Results</h3>
+            <div className="log-box" style={{ maxHeight: 150 }}>
+              {syncReport.map((r, idx) => (
+                <div key={`${r.id}-${idx}`} className="log-line">
+                  pkt {r.packetId} -&gt; {r.outcome} ({r.detail})
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

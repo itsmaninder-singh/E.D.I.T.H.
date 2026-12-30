@@ -11,6 +11,10 @@ export function getOfflineOutbox() {
 
 export function saveOfflinePacket(packet) {
   const current = getOfflineOutbox();
+  const exists = packet.packetId && current.some((p) => p.packetId === packet.packetId);
+  if (exists) {
+    return current;
+  }
   const updated = [
     {
       ...packet,
