@@ -433,7 +433,7 @@ export default function QrPaymentPage() {
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             {outbox.map((entry) => (
-              <div key={entry.id} className="mesh-packet-card" style={{ marginTop: 0, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+              <div key={entry.id} className="mesh-packet-card outbox-item-row">
                 <div style={{ minWidth: 0 }}>
                   <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginBottom: 3 }}>
                     <strong style={{ color: 'var(--gpay-blue)' }}>PKT {String(entry.packetId || entry.id).slice(0, 8)}</strong>
