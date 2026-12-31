@@ -34,6 +34,7 @@ export default function QrPaymentPage() {
 
   const videoRef = useRef(null);
   const canvasRef = useRef(null);
+  const fileInputRef = useRef(null);
   const streamRef = useRef(null);
   const scanLoopRef = useRef(null);
   const syncingRef = useRef(false);
@@ -199,44 +200,35 @@ export default function QrPaymentPage() {
     setSyncReport([]);
   }
 
-  async function startCamera() {
-    setCameraError('');
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-      streamRef.current = stream;
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-        await videoRef.current.play();
-      }
-      setCameraActive(true);
-      scanLoop();
-    } catch (err) {
-      setCameraError('Could not access camera: ' + err.message);
+  const stopCamera = useCallback(() => {
+    if (scanLoopRef.current) {
+      cancelAnimationFrame(scanLoopRef.current);
+      scanLoopRef.current = null;
     }
-  }
-
-  function stopCamera() {
-    if (scanLoopRef.current) cancelAnimationFrame(scanLoopRef.current);
     if (streamRef.current) {
       streamRef.current.getTracks().forEach((t) => t.stop());
       streamRef.current = null;
     }
+    if (videoRef.current) {
+      videoRef.current.srcObject = null;
+    }
     setCameraActive(false);
-  }
+  }, []);
 
-  function scanLoop() {
+  const scanLoop = useCallback(() => {
     const video = videoRef.current;
     const canvas = canvasRef.current;
-    if (!video || !canvas || video.readyState !== video.HAVE_ENOUGH_DATA) {
+    if (!streamRef.current) return;
+    if (!video || !canvas || video.readyState < 2 || video.videoWidth === 0) {
       scanLoopRef.current = requestAnimationFrame(scanLoop);
       return;
     }
     canvas.width = video.videoWidth;
     canvas.height = video.videoHeight;
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
     ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
     const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-    const code = jsQR(imageData.data, imageData.width, imageData.height, { inversionAttempts: 'dontInvert' });
+    const code = jsQR(imageData.data, imageData.width, imageData.height, { inversionAttempts: 'attemptBoth' });
 
     if (code && code.data) {
       try {
@@ -248,11 +240,104 @@ export default function QrPaymentPage() {
       }
     }
     scanLoopRef.current = requestAnimationFrame(scanLoop);
+  }, [stopCamera]);
+
+  async function startCamera() {
+    setCameraError('');
+    setScanError('');
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      setCameraError('Camera API is unavailable. Use HTTPS or upload a QR image below.');
+      return;
+    }
+    try {
+      let stream;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' } },
+          audio: false
+        });
+      } catch {
+        stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+      }
+      streamRef.current = stream;
+      setCameraActive(true);
+    } catch (err) {
+      if (err.name === 'NotAllowedError') {
+        setCameraError('Camera permission denied. Allow camera access in browser settings and retry.');
+      } else if (err.name === 'NotFoundError') {
+        setCameraError('No camera found on this device. Use "Upload QR Image" or paste JSON below.');
+      } else {
+        setCameraError('Could not access camera: ' + (err.message || err.name));
+      }
+    }
+  }
+
+  function handleQrFileUpload(e) {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setCameraError('');
+    setScanError('');
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = canvasRef.current;
+        if (!canvas) return;
+        canvas.width = img.width;
+        canvas.height = img.height;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        ctx.drawImage(img, 0, 0);
+        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const code = jsQR(imageData.data, imageData.width, imageData.height, { inversionAttempts: 'attemptBoth' });
+        if (!code || !code.data) {
+          setScanError('No valid QR code found in the selected image.');
+          return;
+        }
+        try {
+          const packet = JSON.parse(code.data);
+          submitPacket(packet);
+        } catch {
+          setScanError('QR code does not contain a valid EDITH offline packet JSON.');
+        }
+      };
+      img.onerror = () => setScanError('Could not read the selected image file.');
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
   }
 
   useEffect(() => {
+    if (!cameraActive || !streamRef.current || !videoRef.current) return undefined;
+    const video = videoRef.current;
+    video.srcObject = streamRef.current;
+    const startPlayback = async () => {
+      try {
+        await video.play();
+        scanLoop();
+      } catch (err) {
+        setCameraError('Could not start camera preview: ' + (err.message || 'Playback blocked'));
+        stopCamera();
+      }
+    };
+    startPlayback();
+    return () => {
+      if (scanLoopRef.current) {
+        cancelAnimationFrame(scanLoopRef.current);
+        scanLoopRef.current = null;
+      }
+    };
+  }, [cameraActive, scanLoop, stopCamera]);
+
+  useEffect(() => {
+    if (activeTab !== 'scan') {
+      stopCamera();
+    }
+  }, [activeTab, stopCamera]);
+
+  useEffect(() => {
     return () => stopCamera();
-  }, []);
+  }, [stopCamera]);
 
   return (
     <div className="page-container">
@@ -360,11 +445,25 @@ export default function QrPaymentPage() {
                 Stop Camera
               </button>
             )}
+            <button
+              type="button"
+              className="secondary"
+              onClick={() => fileInputRef.current?.click()}
+            >
+              Upload QR Image
+            </button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              style={{ display: 'none' }}
+              onChange={handleQrFileUpload}
+            />
           </div>
 
           {cameraActive && (
             <div className="scanner-frame">
-              <video ref={videoRef} className="scanner-video" playsInline />
+              <video ref={videoRef} className="scanner-video" autoPlay muted playsInline />
               <div className="scanner-laser"></div>
               <div className="scanner-corners"></div>
             </div>
