@@ -1909,16 +1909,16 @@ html, body {
   }
 
   .filter-chips {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
-    padding-bottom: 2px;
+    flex-wrap: wrap;
+    width: 100%;
+    gap: 6px;
   }
 
   .filter-chip {
     flex-shrink: 0;
-    min-height: 34px;
-    padding: 6px 12px;
+    min-height: 32px;
+    padding: 5px 11px;
+    font-size: 11px;
   }
 
   .txn-row {
